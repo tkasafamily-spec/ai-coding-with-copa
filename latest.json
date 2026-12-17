@@ -1,10 +1,10 @@
 {
-  "version": "1.3.3",
+  "version": "1.3.4",
   "electron": "45.4.1",
-  "notes": "Updates go in properly now: Oreoks puts the new version in by itself, without PowerShell, and tries another way if that doesn't work \u2022 New Chat tab: pick a player and text them like a messaging app while you're on the same server \u2022 Play your last server in one click \u2022 New HUD info: resource pack, hunger, sprint & sneak, players online \u2022 Safer chat, and lots of fixes",
+  "notes": "Home shows your Minecraft version straight away after an update (it said \"Pick\" before) \u2022 Updates go in by themselves in a couple of seconds",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.3.asar",
-    "size": 5587799,
-    "sha256": "081b0485391b85ac065e0dfcf2ed71b7fec75ec299f78705e13f3b0be26df26f"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.4.asar",
+    "size": 5588080,
+    "sha256": "d4c9533ffa6bf79076720312afd5b25938497f9f095c6c82e77f2f2bd299ec3b"
   }
 }
