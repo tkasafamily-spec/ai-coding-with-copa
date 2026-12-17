@@ -1,10 +1,10 @@
 {
   "version": "1.2.0",
   "electron": "45.4.1",
-  "notes": "Smooth new main menu, Right Shift menu with search and tabs, Now Playing music, new HUD mods, and updates by itself.",
+  "notes": "Smooth new look: warm animated main menu, thin buttons and smooth text, Right Shift menu with search and tabs, Now Playing music, new HUD mods, and it updates by itself.",
   "asar": {
     "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.2.0.asar",
-    "size": 2496429,
-    "sha256": "6a759b55bffddb27aa4bfde832173c35850c5993c3132f4074148ef41af72599"
+    "size": 5497537,
+    "sha256": "f2329b1e86d79872bdf1f0a42dc838251705a953742fb13fb56668555f27ca5a"
   }
 }
