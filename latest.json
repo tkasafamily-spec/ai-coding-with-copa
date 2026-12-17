@@ -1,10 +1,10 @@
 {
-  "version": "1.3.6",
+  "version": "1.3.7",
   "electron": "45.4.1",
-  "notes": "New main menu look in game: a sharp pixel-art background (snowy for Christmas) that stays still instead of following your mouse, with smaller, thinner buttons \u2022 Only Minecraft 1.21.5 and newer in the version list \u2022 Fixes",
+  "notes": "New Studio tab: record Minecraft with your game sound and the mic you pick (F8 starts and stops), saved to Videos > Oreoks \u2022 See your Twitch or YouTube live chat and how many are watching \u2022 One-click Flashback for replays \u2022 Stop now saves your world before closing Minecraft (with Oreoks in-game) \u2022 Checks for updates every hour",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.6.asar",
-    "size": 2880102,
-    "sha256": "3ae74627e001685cfc7be5e49d78cdaf6a8d6c2d981eb4ba0b5d75408208f564"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.7.asar",
+    "size": 2940131,
+    "sha256": "ee7d6627b75f20f640cc858d81ef35ba73303fb6bde334215d45e801eb9eefff"
   }
 }
