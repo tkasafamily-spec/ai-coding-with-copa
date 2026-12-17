@@ -1,10 +1,10 @@
 {
-  "version": "1.3.4",
+  "version": "1.3.5",
   "electron": "45.4.1",
-  "notes": "Home shows your Minecraft version straight away after an update (it said \"Pick\" before) \u2022 Updates go in by themselves in a couple of seconds",
+  "notes": "New Minecraft version? Your mods move to it by themselves (Minecraft 26.4.1 is out) \u2022 Mod keys like zoom and voice chat aren't forgotten any more after playing without mods \u2022 In game, every HUD mod starts off: turn on only what you want with Right Shift \u2022 Home shows your version straight after an update",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.4.asar",
-    "size": 5588080,
-    "sha256": "d4c9533ffa6bf79076720312afd5b25938497f9f095c6c82e77f2f2bd299ec3b"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.5.asar",
+    "size": 5596261,
+    "sha256": "680508a49ddd4e8553806ebf36348da5a9408c8876d523ac638fdcbf746af61f"
   }
 }
