@@ -1,10 +1,10 @@
 {
-  "version": "1.3.9",
+  "version": "1.3.10",
   "electron": "45.4.1",
-  "notes": "The version list stays in order, newest first (a version you just played no longer jumps to the top) \u2022 Oreoks in-game now works on 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4 (look for the OREOKS tag in Version) \u2022 Your Twitch/YouTube chat, viewer count and a REC light at the top of the screen in game \u2022 New Studio panel in the Right Shift menu: record, stream chat and streamer mode (hides coordinates and server address) \u2022 Stop now saves your world before closing Minecraft \u2022 If Oreoks in-game ever crashes a version, it turns itself off there so you can keep playing \u2022 Lots of fixes: recording buttons, saved-video pop-up, Replays, mods moving to new versions",
+  "notes": "Oreoks in-game now also works on 1.21.8 \u2022 The version list stays in order, newest first \u2022 Oreoks in-game on 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4 (look for the OREOKS tag in Version) \u2022 Your Twitch/YouTube chat, viewer count and a REC light at the top of the screen in game \u2022 New Studio panel in the Right Shift menu: record, stream chat and streamer mode \u2022 Stop now saves your world before closing Minecraft \u2022 If Oreoks in-game ever crashes a version, it turns itself off there so you can keep playing \u2022 Lots of fixes",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.9.asar",
-    "size": 6253960,
-    "sha256": "8305d435c5853cbea09ec605f3886154e8f2d6e1a726160e0a784b8197d77684"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.10.asar",
+    "size": 6913348,
+    "sha256": "cb33c8022f4322493360b5f3cfe81fb2750906c87ba7478f7bed7413f2a86b79"
   }
 }
