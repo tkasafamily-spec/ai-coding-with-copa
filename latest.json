@@ -1,10 +1,10 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "electron": "45.4.1",
-  "notes": "Right Shift menu is back to small floating panels (drag, fold, right-click for settings, type to search), smoother main menu background, Biome display, CPS on keystrokes.",
+  "notes": "Fixes for the Right Shift panels: settings dots, the search clear button, overlapping panels, panels going off screen, the search cursor, CPS on keystrokes without smooth text, and the Biome display.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.2.1.asar",
-    "size": 5499350,
-    "sha256": "aad52c499366107bbc7d3b344122313a1ad608ce5411dfa40d7ae77e07f41753"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.2.2.asar",
+    "size": 5501409,
+    "sha256": "62c34b83dc5447c0c5f418e0da26ed917602d7f6b3660c3f2efe8b793fb55464"
   }
 }
