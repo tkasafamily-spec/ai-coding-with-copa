@@ -1,10 +1,10 @@
 {
-  "version": "1.3.11",
+  "version": "1.3.12",
   "electron": "45.4.1",
-  "notes": "Fixed: typing in the Mods search no longer jumps the cursor to the start (\"sodium\" was turning into \"odiums\") \u2022 Oreoks in-game now also works on 1.21.8 \u2022 The version list stays in order, newest first \u2022 Oreoks in-game on 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4 (look for the OREOKS tag in Version) \u2022 Your Twitch/YouTube chat, viewer count and a REC light at the top of the screen in game \u2022 New Studio panel in the Right Shift menu: record, stream chat and streamer mode \u2022 Stop now saves your world before closing Minecraft \u2022 If Oreoks in-game ever crashes a version, it turns itself off there so you can keep playing \u2022 Lots of fixes",
+  "notes": "The big Right Shift menu is back (almost full screen, all your mods as cards) \u2022 New in Right Shift \u2192 Look: Fullbright, No hand sway and No camera sway (all on) \u2022 Fixed: typing in the Mods search \u2022 Oreoks in-game on 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4 \u2022 Twitch/YouTube chat, viewers and a REC light in game \u2022 Stop saves your world before closing Minecraft",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.11.asar",
-    "size": 6913922,
-    "sha256": "0b888880628f0c37a4a66eb53f045f5ef4873380d7380bd8fad9b0025b59d416"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.12.asar",
+    "size": 6940488,
+    "sha256": "c61e29e5d95f15f23753bbc38a44ae4206ff292b340a7cf6d1a5270d8795b786"
   }
 }
