@@ -1,10 +1,10 @@
 {
-  "version": "1.3.1",
+  "version": "1.3.3",
   "electron": "45.4.1",
-  "notes": "Chat tab: typing turns on by itself once you're in a server or world, and off when you leave \u2022 Safer chat: other players can't fake a private message or a server in your Stats, and only chat and private messages can be sent \u2022 Follows your Minecraft chat settings \u2022 Unread badge, drafts and clicking on busy servers fixed \u2022 Facing, Speed and Day hide on servers that turn off F3 info \u2022 Updates are more reliable",
+  "notes": "Updates go in properly now: Oreoks puts the new version in by itself, without PowerShell, and tries another way if that doesn't work \u2022 New Chat tab: pick a player and text them like a messaging app while you're on the same server \u2022 Play your last server in one click \u2022 New HUD info: resource pack, hunger, sprint & sneak, players online \u2022 Safer chat, and lots of fixes",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.1.asar",
-    "size": 5583193,
-    "sha256": "01e7ef3f3a0f2b4992783dff935a96e8cfc77d40b99927464e205e777b4c29fe"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.3.asar",
+    "size": 5587799,
+    "sha256": "081b0485391b85ac065e0dfcf2ed71b7fec75ec299f78705e13f3b0be26df26f"
   }
 }
