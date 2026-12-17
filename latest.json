@@ -1,10 +1,10 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "electron": "45.4.1",
-  "notes": "Smooth new look: warm animated main menu, thin buttons and smooth text, Right Shift menu with search and tabs, Now Playing music, new HUD mods, and it updates by itself.",
+  "notes": "Right Shift menu is back to small floating panels (drag, fold, right-click for settings, type to search), smoother main menu background, Biome display, CPS on keystrokes.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.2.0.asar",
-    "size": 5497537,
-    "sha256": "f2329b1e86d79872bdf1f0a42dc838251705a953742fb13fb56668555f27ca5a"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.2.1.asar",
+    "size": 5499350,
+    "sha256": "aad52c499366107bbc7d3b344122313a1ad608ce5411dfa40d7ae77e07f41753"
   }
 }
