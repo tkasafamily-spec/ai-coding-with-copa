@@ -1,10 +1,10 @@
 {
-  "version": "1.3.13",
+  "version": "1.3.14",
   "electron": "45.4.1",
-  "notes": "Studio \u2192 My videos: Save to\u2026 copies a video anywhere (Desktop, USB), and Delete sends it to the Recycle Bin \u2022 The big Right Shift menu is back (almost full screen, all your mods as cards) \u2022 New in Right Shift \u2192 Look: Fullbright, No hand sway and No camera sway (all on) \u2022 Fixed: typing in the Mods search \u2022 Oreoks in-game on 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4 \u2022 Twitch/YouTube chat, viewers and a REC light in game \u2022 Stop saves your world before closing Minecraft",
+  "notes": "Right Shift in Oreoks is now one big menu like the one in game: your mods as cards you click on or off, plus Shaders, Play and Game \u2022 The Panels button is gone from the side bar \u2022 Studio \u2192 My videos: Save to\u2026 copies a video anywhere (Desktop, USB), and Delete sends it to the Recycle Bin \u2022 The big Right Shift menu is back (almost full screen, all your mods as cards) \u2022 New in Right Shift \u2192 Look: Fullbright, No hand sway and No camera sway (all on) \u2022 Fixed: typing in the Mods search \u2022 Oreoks in-game on 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4 \u2022 Twitch/YouTube chat, viewers and a REC light in game \u2022 Stop saves your world before closing Minecraft",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.13.asar",
-    "size": 6943746,
-    "sha256": "a9915e283299eff6b15d82245ddd3d6dba0e605b399627bbbcbb4d5178446133"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.14.asar",
+    "size": 6948232,
+    "sha256": "36cf5023d0766f838a9bfd5007ffaa38a824c67e3a79b3770f0977aa333a2435"
   }
 }
