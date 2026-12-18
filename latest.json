@@ -1,10 +1,10 @@
 {
-  "version": "1.3.26",
+  "version": "1.3.27",
   "electron": "45.4.1",
-  "notes": "Slimmer in-game HUD: smaller FPS, CPS, keystrokes, coordinates and info boxes, plus a thinner waypoint box and replay bar.",
+  "notes": "World replays: speeds up to 100x really work now, jumping back is quick (about 1 second), and replays are named after the server. Follow a player with F or a click, V for first person.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.26.asar",
-    "size": 7713422,
-    "sha256": "94c5f602b33507abe57e8f0deabf976861c0f32e019de583908e53ad7c649ad8"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.27.asar",
+    "size": 7777199,
+    "sha256": "4bf484bfaf46411d266f71fbd6e2887822c9a21d755cc78dd2c8ecfe8749224e"
   }
 }
