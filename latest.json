@@ -1,10 +1,10 @@
 {
-  "version": "1.3.25",
+  "version": "1.3.26",
   "electron": "45.4.1",
-  "notes": "Oreoks World replays (first version, 26.4.x and 1.21.11): turn on Auto-record worlds in Right Shift > Studio, rejoin, and press F6 to mark cool moments. Watch it back as a spectator with a timeline and speeds up to 10x.",
+  "notes": "Slimmer in-game HUD: smaller FPS, CPS, keystrokes, coordinates and info boxes, plus a thinner waypoint box and replay bar.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.25.asar",
-    "size": 7712818,
-    "sha256": "6401eee0291b8312d1d25ea5676dfc0e8f242b80b8b31a1991217e2a08585767"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.26.asar",
+    "size": 7713422,
+    "sha256": "94c5f602b33507abe57e8f0deabf976861c0f32e019de583908e53ad7c649ad8"
   }
 }
