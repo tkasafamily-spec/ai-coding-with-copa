@@ -1,10 +1,10 @@
 {
-  "version": "1.3.17",
+  "version": "1.3.18",
   "electron": "45.4.1",
-  "notes": "Recording is now made by your graphics card (like OBS): smooth 60 FPS, sharper, and Minecraft doesn't lag while you record \u2022 The white Windows title bar is cut off your recordings \u2022 New quality choices: 720p 60 FPS and 1440p 60 FPS (1080p 60 FPS is the new default) \u2022 Oreoks looks for updates every 15 minutes, and when you come back to it or close Minecraft \u2022 Fixed: \"Couldn't launch\" showing twice \u2022 Music tab in game: play your own songs from your Music folder, search them, make playlists \u2022 Every card in the Right Shift menu has an icon \u2022 Edit HUD layout: drag a corner to resize anything (chat and Now Playing can be wider or longer) \u2022 Move and resize the server scoreboard (and hide the red numbers) \u2022 Nothing on your HUD gets cut off at the screen edge any more \u2022 Studio tab in game: your latest videos (show or copy to Desktop) and Replays \u2022 No block particles (switch in Look), other particles set to Minimal once",
+  "notes": "Studio: pick which screen to record (or just the Minecraft window) \u2022 New 1080p 120 FPS recording for 120 Hz+ screens \u2022 After each video Studio tells you the real FPS it got and whether your graphics card made it \u2022 Recording is now made by your graphics card (like OBS): smooth 60 FPS, sharper, and Minecraft doesn't lag while you record \u2022 The white Windows title bar is cut off your recordings \u2022 New quality choices: 720p 60 FPS and 1440p 60 FPS (1080p 60 FPS is the new default) \u2022 Oreoks looks for updates every 15 minutes, and when you come back to it or close Minecraft \u2022 Fixed: \"Couldn't launch\" showing twice \u2022 Music tab in game: play your own songs from your Music folder, search them, make playlists \u2022 Every card in the Right Shift menu has an icon \u2022 Edit HUD layout: drag a corner to resize anything (chat and Now Playing can be wider or longer) \u2022 Move and resize the server scoreboard (and hide the red numbers) \u2022 Nothing on your HUD gets cut off at the screen edge any more \u2022 Studio tab in game: your latest videos (show or copy to Desktop) and Replays \u2022 No block particles (switch in Look), other particles set to Minimal once",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.17.asar",
-    "size": 7284587,
-    "sha256": "71c817c9e4b39d891eba85df6a785ff4e2109f50f8505b664f35e2371d67114a"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.18.asar",
+    "size": 7288293,
+    "sha256": "3c110957d28c557377fa4f5647739c35c9ffdeab739872aa034a0877816e4a8a"
   }
 }
