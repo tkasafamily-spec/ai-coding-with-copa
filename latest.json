@@ -1,10 +1,10 @@
 {
-  "version": "1.3.24",
+  "version": "1.3.25",
   "electron": "45.4.1",
-  "notes": "Waypoints! When coordinates show up in chat (like a loot drop), press J and an arrow at the top shows the way and how far. Set your own in Right Shift > Waypoints.",
+  "notes": "Oreoks World replays (first version, 26.4.x and 1.21.11): turn on Auto-record worlds in Right Shift > Studio, rejoin, and press F6 to mark cool moments. Watch it back as a spectator with a timeline and speeds up to 10x.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.24.asar",
-    "size": 7461976,
-    "sha256": "0835324f3fdfff96acd9042fe2e5d0d3e7b7949c61da9f00945135959e01c470"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.25.asar",
+    "size": 7712818,
+    "sha256": "6401eee0291b8312d1d25ea5676dfc0e8f242b80b8b31a1991217e2a08585767"
   }
 }
