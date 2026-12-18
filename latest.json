@@ -1,10 +1,10 @@
 {
-  "version": "1.3.20",
+  "version": "1.3.21",
   "electron": "45.4.1",
-  "notes": "NEW: Instant replay in Studio. Oreoks keeps the last 30 seconds of Minecraft; press F9 to save them as a video (also in Right Shift \u2192 Studio, with a \"Replay saved\" note in game) \u2022 Smoother recordings: every frame keeps its exact time \u2022 Fixed: resizing Minecraft while recording no longer cuts off part of the picture \u2022 Fixed: a recording could keep the last game's crop \u2022 A full disk now says so instead of saving a broken video \u2022 Music skips songs you deleted and pauses when Minecraft closes \u2022 Music tab says when it can't reach Oreoks \u2022 Studio shows when a saved screen isn't plugged in \u2022 Quick menu works with the keyboard; R-Shift hint in the side bar \u2022 Studio: pick which screen to record (or just the Minecraft window) \u2022 New 1080p 120 FPS recording for 120 Hz+ screens \u2022 After each video Studio tells you the real FPS it got and whether your graphics card made it \u2022 Recording is now made by your graphics card (like OBS): smooth 60 FPS, sharper, and Minecraft doesn't lag while you record \u2022 The white Windows title bar is cut off your recordings \u2022 New quality choices: 720p 60 FPS and 1440p 60 FPS (1080p 60 FPS is the new default) \u2022 Oreoks looks for updates every 15 minutes, and when you come back to it or close Minecraft \u2022 Fixed: \"Couldn't launch\" showing twice \u2022 Music tab in game: play your own songs from your Music folder, search them, make playlists \u2022 Every card in the Right Shift menu has an icon \u2022 Edit HUD layout: drag a corner to resize anything (chat and Now Playing can be wider or longer) \u2022 Move and resize the server scoreboard (and hide the red numbers) \u2022 Nothing on your HUD gets cut off at the screen edge any more \u2022 Studio tab in game: your latest videos (show or copy to Desktop) and Replays \u2022 No block particles (switch in Look), other particles set to Minimal once",
+  "notes": "Mods that aren't out for your version yet (like Litematica on 26.4.1) now show up in search with a button to switch to a version they work on. Studio tells you which versions Flashback (world replays) works on.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.20.asar",
-    "size": 7355681,
-    "sha256": "c18ee8ec9174ef08173de390bfb57373d9c3e0c48ebee62c04800db11e3d2181"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.21.asar",
+    "size": 7359741,
+    "sha256": "c493163458f3854a4fc4ee1c3489360ff99a4f0a64365ec77be31108b1a902a6"
   }
 }
