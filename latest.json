@@ -1,10 +1,10 @@
 {
-  "version": "1.3.21",
+  "version": "1.3.22",
   "electron": "45.4.1",
-  "notes": "Mods that aren't out for your version yet (like Litematica on 26.4.1) now show up in search with a button to switch to a version they work on. Studio tells you which versions Flashback (world replays) works on.",
+  "notes": "In-game Studio (Right Shift > Studio) now has World replays: install Flashback right from the game, see which version it works on, and how to record and set camera shots. Also: mods not out for your version (like Litematica) show up in search with a switch button.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.21.asar",
-    "size": 7359741,
-    "sha256": "c493163458f3854a4fc4ee1c3489360ff99a4f0a64365ec77be31108b1a902a6"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.22.asar",
+    "size": 7392022,
+    "sha256": "8bf2bbbe8a73b2dd5b51aa3674c0d7926f0bb9f0324a4e45f26147dd3f0474fd"
   }
 }
