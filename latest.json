@@ -1,10 +1,10 @@
 {
-  "version": "1.3.30",
+  "version": "1.3.31",
   "electron": "45.4.1",
-  "notes": "DonutSMP money tracker (earned, spent, last trades), Auction watch list that outlines cheap items, Zoom (hold C), Freelook (hold Left Alt, off at first), custom crosshairs and ping colours. Loot drop countdown removed.",
+  "notes": "New Midnight look: navy and sky blue in the launcher and in game (switch back to Teal in Right Shift > Look). Your name on the main menu with snow, stat tiles in the Right Shift menu, custom night skies (Aurora, Galaxy, Deep ocean), freelook hold or toggle, zoom click sound.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.30.asar",
-    "size": 8061218,
-    "sha256": "383fcbb91d40eccc392e09999f5d6daec56a03598a7c13d5cf4ef0cc57735668"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.31.asar",
+    "size": 8128281,
+    "sha256": "1b5ead56eefe052b680b7a8b93f84d3838118ab0f40009fdfd55cccee91d42b0"
   }
 }
