@@ -1,10 +1,10 @@
 {
-  "version": "1.3.27",
+  "version": "1.3.28",
   "electron": "45.4.1",
-  "notes": "World replays: speeds up to 100x really work now, jumping back is quick (about 1 second), and replays are named after the server. Follow a player with F or a click, V for first person.",
+  "notes": "Oreoks now has its own loading screen and its own pause menu (Esc), so the game feels like Oreoks, not plain Minecraft. New players start with normal settings.",
   "asar": {
-    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.27.asar",
-    "size": 7777199,
-    "sha256": "4bf484bfaf46411d266f71fbd6e2887822c9a21d755cc78dd2c8ecfe8749224e"
+    "url": "https://raw.githubusercontent.com/tkasafamily-spec/ai-coding-with-copa/oreoks-updates/app-1.3.28.asar",
+    "size": 7814819,
+    "sha256": "c5b93e48db3455ec32d2fe2f4e72a04c17722ed41c85bd1baaa5611f65501e9e"
   }
 }
