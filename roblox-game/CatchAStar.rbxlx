@@ -1,0 +1,3673 @@
+<roblox version="4">
+  <Item class="ReplicatedStorage" referent="0">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="1">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="2">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[-- Every number that balances the game lives here.
+-- Change values in this file to tune the game; no other file needs editing.
+
+local Config = {}
+
+Config.GameName = "Catch a Star"
+
+---------------------------------------------------------------------------
+-- Starlings
+---------------------------------------------------------------------------
+
+-- Rarity tiers, in order. `weight` is the base chance (they add up to 100).
+Config.Rarities = {
+	{ name = "Common", weight = 60, income = 1, color = Color3.fromRGB(215, 215, 230) },
+	{ name = "Uncommon", weight = 25, income = 4, color = Color3.fromRGB(90, 225, 120) },
+	{ name = "Rare", weight = 10, income = 15, color = Color3.fromRGB(70, 150, 255) },
+	{ name = "Epic", weight = 4, income = 60, color = Color3.fromRGB(185, 95, 255) },
+	{ name = "Legendary", weight = 0.9, income = 250, color = Color3.fromRGB(255, 190, 40) },
+	{ name = "Mythic", weight = 0.1, income = 1200, color = Color3.fromRGB(255, 70, 115) },
+}
+
+-- Luck multiplies the weight of this rarity index and everything above it.
+-- 3 = Rare and better.
+Config.LuckAffectsFromRarity = 3
+
+-- Rarity index at which a catch is announced to the whole server.
+Config.AnnounceFromRarity = 4
+
+Config.Mutations = {
+	{ name = "None", weight = 93.8, mult = 1 },
+	{ name = "Golden", weight = 5, mult = 2 },
+	{ name = "Rainbow", weight = 1, mult = 5 },
+	{ name = "Void", weight = 0.2, mult = 10 },
+}
+
+Config.Sizes = {
+	{ name = "Normal", weight = 94, mult = 1, scale = 1 },
+	{ name = "Tiny", weight = 3, mult = 0.5, scale = 0.6 },
+	{ name = "Big", weight = 2, mult = 1.5, scale = 1.4 },
+	{ name = "Huge", weight = 1, mult = 3, scale = 2 },
+}
+
+-- Species per rarity. A caught star picks one species of its rarity at random.
+-- To use a real model, put a Model named exactly like the species inside
+-- ReplicatedStorage > StarlingModels. Otherwise a glowing placeholder is used.
+Config.Species = {
+	Common = { "Glimmer", "Twinkle", "Pebblestar" },
+	Uncommon = { "Ember", "Frostbit", "Puffcloud" },
+	Rare = { "Comet Pup", "Lunabun", "Nova Newt" },
+	Epic = { "Aurora Fox", "Nebula Ray" },
+	Legendary = { "Solar Lion", "Orbit Owl" },
+	Mythic = { "Celestia" },
+}
+
+-- Catch every species in a constellation (ever, not at the same time)
+-- to unlock its permanent bonus.
+Config.Constellations = {
+	{ name = "Little Dipper", species = { "Glimmer", "Twinkle", "Pebblestar" }, stardustBonus = 0.10, luckBonus = 0 },
+	{ name = "The Hearth", species = { "Ember", "Frostbit", "Puffcloud" }, stardustBonus = 0, luckBonus = 0.05 },
+	{ name = "Wild Sky", species = { "Comet Pup", "Lunabun", "Nova Newt" }, stardustBonus = 0.15, luckBonus = 0 },
+	{
+		name = "Great Light",
+		species = { "Aurora Fox", "Nebula Ray", "Solar Lion", "Orbit Owl" },
+		stardustBonus = 0.25,
+		luckBonus = 0.10,
+	},
+	{ name = "Crown of Celestia", species = { "Celestia" }, stardustBonus = 0.5, luckBonus = 0.25 },
+}
+
+-- Fusing 3 identical Starlings (same species + rarity) makes 1 of the next rarity.
+Config.FuseCount = 3
+
+-- How many Starlings a player can own in total (pedestals + storage).
+-- Extra catches past this turn straight into Stardust.
+Config.MaxOwned = 60
+-- When a catch can't be stored, it's converted into this many seconds of its income.
+Config.OverflowSellSeconds = 600
+
+---------------------------------------------------------------------------
+-- Falling stars
+---------------------------------------------------------------------------
+
+Config.Stars = {
+	SpawnInterval = 2.5, -- seconds between stars with few players
+	MinSpawnInterval = 1.0, -- fastest normal rate with a full server
+	WarnTime = 5, -- seconds the landing ring shows before impact
+	FallHeight = 220,
+	GroundLifetime = 25, -- seconds a landed star stays before fading
+	MaxGroundStars = 25,
+	FieldMinRadius = 22, -- stars land in a ring around the map center
+	FieldMaxRadius = 85,
+	BaseCatchRadius = 7,
+	CatchRadiusPerLevel = 1.5,
+	MagnetMultiplier = 1.6, -- Star Magnet pass
+	ReservedSeconds = 12, -- tutorial/wishing stars are only catchable by their owner for this long
+}
+
+Config.Shower = {
+	Every = 600, -- seconds between automatic Meteor Showers
+	Duration = 30,
+	SpawnInterval = 0.35,
+	Luck = 3,
+}
+
+Config.WishingStar = {
+	Every = 4 * 3600, -- synced to real time, so every server drops them together
+	MinRarity = 3, -- guaranteed Rare or better
+}
+
+Config.Tutorial = {
+	FirstStarDelay = 3,
+	RareStarDelay = 45, -- after the first delivery, a guaranteed Rare drops near the player
+}
+
+---------------------------------------------------------------------------
+-- Players, carrying, stealing, shields
+---------------------------------------------------------------------------
+
+Config.BaseWalkSpeed = 16
+Config.SpeedPerLevel = 2
+
+Config.Carry = {
+	SpeedMultiplier = 0.7, -- carrying a star or Starling slows you down
+	TackleRange = 8,
+	TackleCooldown = 3,
+	StealTimeout = 60, -- a stolen Starling goes home if not delivered in time
+}
+
+Config.Shield = {
+	BaseDuration = 60,
+	PerLevel = 10,
+	Cooldown = 90,
+}
+
+Config.Protection = {
+	NewPlayerSeconds = 600, -- total playtime before a new player can be stolen from
+	-- You can only steal from someone whose income is at least this share of yours.
+	MinVictimIncomeRatio = 0.5,
+}
+
+Config.Offline = {
+	CapHours = 8,
+	PassCapHours = 24, -- with the Auto-Collect pass
+}
+
+---------------------------------------------------------------------------
+-- Stardust upgrades
+---------------------------------------------------------------------------
+
+Config.StartPedestals = 3
+Config.ExtraPedestalsPass = 3
+
+Config.UpgradeOrder = { "Speed", "Radius", "Pedestals", "Shield" }
+Config.Upgrades = {
+	Speed = { display = "Run Speed", desc = "+2 run speed", max = 10, baseCost = 100, growth = 2.1 },
+	Radius = { display = "Catch Radius", desc = "Catch stars from further away", max = 10, baseCost = 150, growth = 2.0 },
+	Pedestals = { display = "Extra Pedestal", desc = "+1 earning pedestal", max = 9, baseCost = 250, growth = 2.4 },
+	Shield = { display = "Shield Time", desc = "+10s base shield", max = 6, baseCost = 400, growth = 2.5 },
+}
+
+---------------------------------------------------------------------------
+-- Daily login streak (day 1..7, then it starts over)
+---------------------------------------------------------------------------
+
+-- Stardust reward = max(base, current income per second * incomeSeconds).
+Config.Daily = {
+	{ base = 100, incomeSeconds = 120 },
+	{ base = 250, incomeSeconds = 240 },
+	{ base = 500, incomeSeconds = 360 },
+	{ base = 1000, incomeSeconds = 480 },
+	{ base = 2000, incomeSeconds = 600 },
+	{ base = 4000, incomeSeconds = 900 },
+	{ epicStar = true },
+}
+Config.DailyStreakResetHours = 48
+Config.DailyClaimHours = 20
+
+---------------------------------------------------------------------------
+-- Robux shop
+-- Put the real IDs from Creator Hub (Monetization > Developer Products / Passes)
+-- into `id`. While an id is 0, buying it in Studio grants it for free (test mode)
+-- and in a live game it shows "coming soon".
+-- `random = true` marks paid random items: they are hidden for players where
+-- paid random items are restricted (Roblox PolicyService), and the odds are
+-- always visible in the Odds panel.
+---------------------------------------------------------------------------
+
+Config.ProductOrder = {
+	"StarterPack",
+	"Luck15",
+	"ServerLuck",
+	"MeteorShower",
+	"Shield5",
+	"StardustSmall",
+	"StardustMedium",
+	"StardustBig",
+}
+Config.Products = {
+	StarterPack = {
+		id = 0,
+		price = 49,
+		display = "Starter Pack",
+		desc = "1 Epic Starling + 2x Stardust for 30 min. One time only!",
+	},
+	Luck15 = { id = 0, price = 39, display = "Luck x2 (15 min)", desc = "Doubles your Rare+ odds", random = true },
+	ServerLuck = {
+		id = 0,
+		price = 199,
+		display = "Server Luck x2 (10 min)",
+		desc = "Doubles Rare+ odds for EVERYONE here",
+		random = true,
+	},
+	MeteorShower = {
+		id = 0,
+		price = 349,
+		display = "Summon Meteor Shower",
+		desc = "Start a Meteor Shower right now",
+		random = true,
+	},
+	Shield5 = { id = 0, price = 25, display = "Shield +5 min", desc = "Protect your base for 5 more minutes" },
+	StardustSmall = { id = 0, price = 49, display = "Stardust Pouch", desc = "30 min of income", minutes = 30, minimum = 500 },
+	StardustMedium = { id = 0, price = 199, display = "Stardust Sack", desc = "3 hours of income", minutes = 180, minimum = 3000 },
+	StardustBig = { id = 0, price = 799, display = "Stardust Vault", desc = "15 hours of income", minutes = 900, minimum = 20000 },
+}
+
+Config.PassOrder = { "VIP", "DoubleStardust", "StarMagnet", "ExtraPedestals", "AutoCollect" }
+Config.Passes = {
+	VIP = { id = 0, price = 299, display = "VIP", desc = "VIP tag + 10% more Stardust" },
+	DoubleStardust = { id = 0, price = 399, display = "2x Stardust", desc = "Double Stardust forever" },
+	StarMagnet = { id = 0, price = 249, display = "Star Magnet", desc = "+60% catch radius" },
+	ExtraPedestals = { id = 0, price = 149, display = "+3 Pedestals", desc = "3 more earning pedestals" },
+	AutoCollect = { id = 0, price = 199, display = "Auto-Collect", desc = "Offline Stardust for 24h instead of 8h" },
+}
+
+-- Used for the Starter Pack when paid random items are restricted for a player:
+-- they get this exact Starling instead of a random Epic.
+Config.StarterPackFixedSpecies = "Aurora Fox"
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">Remotes</string>
+          <string name="Source"><![CDATA[-- Creates (server) or finds (client) the RemoteEvents used by the game.
+--   Snapshot  server -> client  full player state after any change
+--   Notify    server -> client  toast message (text, color)
+--   Effect    server -> client  big moments (shower start, rare catch...)
+--   Action    client -> server  everything the player asks for (actionName, arg)
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local EVENT_NAMES = { "Snapshot", "Notify", "Effect", "Action" }
+
+local Remotes = {}
+
+local folder
+if RunService:IsServer() then
+	folder = ReplicatedStorage:FindFirstChild("Remotes")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "Remotes"
+		folder.Parent = ReplicatedStorage
+	end
+	for _, name in EVENT_NAMES do
+		if not folder:FindFirstChild(name) then
+			local remote = Instance.new("RemoteEvent")
+			remote.Name = name
+			remote.Parent = folder
+		end
+	end
+else
+	folder = ReplicatedStorage:WaitForChild("Remotes")
+end
+
+for _, name in EVENT_NAMES do
+	Remotes[name] = folder:WaitForChild(name)
+end
+
+return Remotes
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">Util</string>
+          <string name="Source"><![CDATA[-- Shared helpers: odds, rolls, income math and number formatting.
+-- Used by both the server (to roll) and the client (to show the same odds).
+
+local Config = require(script.Parent.Config)
+
+local Util = {}
+
+local function findByName(list, name)
+	for i, item in list do
+		if item.name == name then
+			return item, i
+		end
+	end
+	return nil, nil
+end
+Util.findByName = findByName
+
+local function weightedPick(list, weightOf, rng)
+	local total = 0
+	for i, item in list do
+		total += weightOf(item, i)
+	end
+	local roll = rng:NextNumber() * total
+	for i, item in list do
+		roll -= weightOf(item, i)
+		if roll <= 0 then
+			return item, i
+		end
+	end
+	return list[#list], #list
+end
+
+-- Weight of a rarity after luck and an optional minimum rarity.
+function Util.rarityWeight(index, luck, minRarity)
+	if minRarity and index < minRarity then
+		return 0
+	end
+	local weight = Config.Rarities[index].weight
+	if index >= Config.LuckAffectsFromRarity then
+		weight *= luck
+	end
+	return weight
+end
+
+-- Returns { {name, chance (0..1), color}, ... } for display.
+function Util.rarityOdds(luck, minRarity)
+	local total = 0
+	for i in Config.Rarities do
+		total += Util.rarityWeight(i, luck, minRarity)
+	end
+	local odds = {}
+	for i, rarity in Config.Rarities do
+		table.insert(odds, {
+			name = rarity.name,
+			chance = Util.rarityWeight(i, luck, minRarity) / total,
+			color = rarity.color,
+		})
+	end
+	return odds
+end
+
+function Util.simpleOdds(list)
+	local total = 0
+	for _, item in list do
+		total += item.weight
+	end
+	local odds = {}
+	for _, item in list do
+		table.insert(odds, { name = item.name, chance = item.weight / total, mult = item.mult })
+	end
+	return odds
+end
+
+-- Rolls a new Starling (without an id). Options:
+--   luck: number (1 = normal)
+--   minRarity: lowest allowed rarity index
+--   rarity: force an exact rarity index
+--   species / mutation / size: force exact values
+function Util.rollStarling(rng, options)
+	options = options or {}
+	local luck = options.luck or 1
+
+	local rarityIndex = options.rarity
+	if not rarityIndex then
+		local _, index = weightedPick(Config.Rarities, function(_, i)
+			return Util.rarityWeight(i, luck, options.minRarity)
+		end, rng)
+		rarityIndex = index
+	end
+
+	local speciesList = Config.Species[Config.Rarities[rarityIndex].name]
+	local species = options.species or speciesList[rng:NextInteger(1, #speciesList)]
+
+	local mutation = options.mutation
+	if not mutation then
+		mutation = weightedPick(Config.Mutations, function(item)
+			return item.weight
+		end, rng).name
+	end
+
+	local size = options.size
+	if not size then
+		size = weightedPick(Config.Sizes, function(item)
+			return item.weight
+		end, rng).name
+	end
+
+	return {
+		species = species,
+		rarity = rarityIndex,
+		mutation = mutation,
+		size = size,
+	}
+end
+
+function Util.starlingIncome(starling)
+	local rarity = Config.Rarities[starling.rarity]
+	local mutation = findByName(Config.Mutations, starling.mutation)
+	local size = findByName(Config.Sizes, starling.size)
+	return rarity.income * (mutation and mutation.mult or 1) * (size and size.mult or 1)
+end
+
+function Util.starlingTitle(starling)
+	local parts = {}
+	if starling.size ~= "Normal" then
+		table.insert(parts, starling.size)
+	end
+	if starling.mutation ~= "None" then
+		table.insert(parts, starling.mutation)
+	end
+	table.insert(parts, starling.species)
+	return table.concat(parts, " ")
+end
+
+function Util.upgradeCost(name, level)
+	local upgrade = Config.Upgrades[name]
+	return math.floor(upgrade.baseCost * upgrade.growth ^ level)
+end
+
+local SUFFIXES = { "", "K", "M", "B", "T", "Qa", "Qi" }
+function Util.format(n)
+	n = math.floor(n or 0)
+	if n < 1000 then
+		return tostring(n)
+	end
+	local index = 1
+	local value = n
+	while value >= 1000 and index < #SUFFIXES do
+		value /= 1000
+		index += 1
+	end
+	local text = if value >= 100 then string.format("%d", value) else string.format("%.1f", value)
+	text = text:gsub("%.0$", "")
+	return text .. SUFFIXES[index]
+end
+
+function Util.formatTime(seconds)
+	seconds = math.max(0, math.floor(seconds))
+	local h = seconds // 3600
+	local m = (seconds % 3600) // 60
+	local s = seconds % 60
+	if h > 0 then
+		return string.format("%d:%02d:%02d", h, m, s)
+	end
+	return string.format("%d:%02d", m, s)
+end
+
+function Util.percent(chance)
+	local p = chance * 100
+	if p >= 10 then
+		return string.format("%.1f%%", p)
+	elseif p >= 0.1 then
+		return string.format("%.2f%%", p)
+	end
+	return string.format("%.3f%%", p)
+end
+
+return Util
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="5">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="6">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="ModuleScript" referent="7">
+        <Properties>
+          <string name="Name">BaseService</string>
+          <string name="Source"><![CDATA[-- Gives each player a base, shows their Starlings on its pedestals,
+-- shows the shield, and teleports players home when they spawn.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+
+local Economy = require(script.Parent.Economy)
+local StarlingVisual = require(script.Parent.StarlingVisual)
+
+local BaseService = {}
+
+local map
+local bases = {} -- array of base Models
+local baseOf = {} -- [Player] = Model
+
+local function setSign(base, text, color)
+	local sign = base:FindFirstChild("Sign")
+	local gui = sign and sign:FindFirstChild("Label")
+	local textLabel = gui and gui:FindFirstChild("Text")
+	if textLabel then
+		textLabel.Text = text
+		textLabel.TextColor3 = color or Color3.new(1, 1, 1)
+	end
+end
+
+local function sortedPedestals(base)
+	local list = base.Pedestals:GetChildren()
+	table.sort(list, function(a, b)
+		return (tonumber(a.Name:sub(2)) or 0) < (tonumber(b.Name:sub(2)) or 0)
+	end)
+	return list
+end
+
+local function getPrompt(pedestal)
+	local prompt = pedestal:FindFirstChild("StealPrompt")
+	if not prompt then
+		prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "StealPrompt"
+		prompt.ActionText = "Steal"
+		prompt.ObjectText = "Starling"
+		prompt.HoldDuration = 1.2
+		prompt.MaxActivationDistance = 9
+		prompt.RequiresLineOfSight = false
+		prompt.Enabled = false
+		prompt:SetAttribute("StealPrompt", true)
+		prompt.Parent = pedestal
+	end
+	return prompt
+end
+
+function BaseService.init(mapFolder)
+	map = mapFolder
+	bases = map.Bases:GetChildren()
+	table.sort(bases, function(a, b)
+		return a.Name < b.Name
+	end)
+	for _, base in bases do
+		for _, pedestal in sortedPedestals(base) do
+			getPrompt(pedestal)
+		end
+	end
+end
+
+function BaseService.getBase(player)
+	return baseOf[player]
+end
+
+function BaseService.ownerOf(base)
+	local userId = base:GetAttribute("OwnerId")
+	return userId and Players:GetPlayerByUserId(userId)
+end
+
+function BaseService.assign(player)
+	for _, base in bases do
+		if not base:GetAttribute("OwnerId") then
+			base:SetAttribute("OwnerId", player.UserId)
+			baseOf[player] = base
+			setSign(base, player.DisplayName .. "'s Base", Color3.fromRGB(255, 240, 180))
+			return base
+		end
+	end
+	return nil
+end
+
+function BaseService.release(player)
+	local base = baseOf[player]
+	if not base then
+		return
+	end
+	baseOf[player] = nil
+	base:SetAttribute("OwnerId", nil)
+	base:SetAttribute("ShieldUntil", nil)
+	BaseService.setShieldVisible(base, false)
+	setSign(base, "Empty Base")
+	for _, pedestal in sortedPedestals(base) do
+		local old = pedestal:FindFirstChild("Starling")
+		if old then
+			old:Destroy()
+		end
+		local prompt = getPrompt(pedestal)
+		prompt.Enabled = false
+		pedestal.Transparency = 0
+		pedestal.Material = Enum.Material.SmoothPlastic
+		pedestal.Color = Color3.fromRGB(45, 45, 70)
+	end
+end
+
+function BaseService.isInside(base, position)
+	local floor = base:FindFirstChild("Floor")
+	if not floor then
+		return false
+	end
+	local localPos = floor.CFrame:PointToObjectSpace(position)
+	return math.abs(localPos.X) <= floor.Size.X / 2 + 1
+		and math.abs(localPos.Z) <= floor.Size.Z / 2 + 1
+		and localPos.Y > -5
+		and localPos.Y < 40
+end
+
+function BaseService.spawnCFrame(player)
+	local base = baseOf[player]
+	local spawnPart = base and base:FindFirstChild("Spawn")
+	if spawnPart then
+		return spawnPart.CFrame + Vector3.new(0, 3, 0)
+	end
+	return CFrame.new(0, 15, 0)
+end
+
+function BaseService.teleportHome(player)
+	local character = player.Character
+	if character and character.PrimaryPart then
+		character:PivotTo(BaseService.spawnCFrame(player))
+	end
+end
+
+function BaseService.setShieldVisible(base, visible)
+	local dome = base:FindFirstChild("ShieldDome")
+	if dome then
+		dome.Transparency = if visible then 0.55 else 1
+	end
+end
+
+-- Redraws all pedestals of a player's base from their data.
+function BaseService.render(player, data)
+	local base = baseOf[player]
+	if not base then
+		return
+	end
+	local placed = Economy.placed(player, data)
+	local unlocked = Economy.pedestalCount(player, data)
+
+	for i, pedestal in sortedPedestals(base) do
+		local starling = placed[i]
+		local old = pedestal:FindFirstChild("Starling")
+		local prompt = getPrompt(pedestal)
+
+		-- Skip rebuilding when nothing changed on this pedestal.
+		local currentId = old and old:GetAttribute("StarlingId")
+		if not (starling and currentId == starling.id) then
+			if old then
+				old:Destroy()
+			end
+			if starling then
+				local model = StarlingVisual.make(starling, true)
+				model:SetAttribute("StarlingId", starling.id)
+				local _, size = model:GetBoundingBox()
+				model:PivotTo(CFrame.new(pedestal.Position + Vector3.new(0, pedestal.Size.Y / 2 + size.Y / 2 + 0.3, 0)))
+				model.Parent = pedestal
+			end
+		end
+
+		if i <= unlocked then
+			pedestal.Transparency = 0
+			pedestal.Material = if starling then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			pedestal.Color = if starling
+				then Config.Rarities[starling.rarity].color:Lerp(Color3.new(0, 0, 0), 0.55)
+				else Color3.fromRGB(45, 45, 70)
+		else
+			pedestal.Transparency = 0.75
+			pedestal.Material = Enum.Material.SmoothPlastic
+			pedestal.Color = Color3.fromRGB(30, 30, 40)
+		end
+
+		if starling then
+			prompt.ObjectText = starling.species
+			prompt:SetAttribute("StarlingId", starling.id)
+			prompt:SetAttribute("OwnerId", player.UserId)
+			prompt.Enabled = true
+		else
+			prompt:SetAttribute("StarlingId", nil)
+			prompt.Enabled = false
+		end
+	end
+end
+
+return BaseService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="8">
+        <Properties>
+          <string name="Name">CarryService</string>
+          <string name="Source"><![CDATA[-- Carrying stars and stolen Starlings home, tackling carriers, and walk speed.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Util = require(Shared.Util)
+
+local BaseService = require(script.Parent.BaseService)
+local DataService = require(script.Parent.DataService)
+local Economy = require(script.Parent.Economy)
+local Notify = require(script.Parent.Notify)
+local StarlingVisual = require(script.Parent.StarlingVisual)
+
+local CarryService = {}
+
+-- [Player] = { kind = "star" | "stolen", starling, victim, visual, highlight, startedAt }
+local carrying = {}
+local lastTackle = {}
+
+-- Set by StarService: called with (position, starling) when a carried star is dropped.
+CarryService.onDropStar = nil :: ((Vector3, any) -> ())?
+-- Set by Main: called with (player) after a successful delivery.
+CarryService.onDelivered = nil :: ((Player, any) -> ())?
+
+local function rootOf(player)
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart")
+end
+
+local function humanoidOf(player)
+	local character = player.Character
+	return character and character:FindFirstChildOfClass("Humanoid")
+end
+
+function CarryService.isCarrying(player)
+	return carrying[player] ~= nil
+end
+
+function CarryService.applySpeed(player)
+	local humanoid = humanoidOf(player)
+	local data = DataService.get(player)
+	if not humanoid or not data then
+		return
+	end
+	local speed = Config.BaseWalkSpeed + data.upgrades.Speed * Config.SpeedPerLevel
+	if carrying[player] then
+		speed *= Config.Carry.SpeedMultiplier
+	end
+	humanoid.WalkSpeed = speed
+end
+
+function CarryService.pickUp(player, kind, starling, victim)
+	local root = rootOf(player)
+	if not root or carrying[player] then
+		return false
+	end
+
+	local visual = StarlingVisual.make(starling, false)
+	StarlingVisual.weldTo(visual, root, CFrame.new(0, 4.5, 0))
+	visual.Parent = player.Character
+
+	local highlight = Instance.new("Highlight")
+	highlight.FillColor = if kind == "stolen" then Color3.fromRGB(255, 60, 60) else Config.Rarities[starling.rarity].color
+	highlight.FillTransparency = 0.6
+	highlight.OutlineColor = Color3.new(1, 1, 1)
+	highlight.Parent = player.Character
+
+	carrying[player] = {
+		kind = kind,
+		starling = starling,
+		victim = victim,
+		visual = visual,
+		highlight = highlight,
+		startedAt = os.clock(),
+	}
+	player:SetAttribute("Carrying", kind)
+	CarryService.applySpeed(player)
+	return true
+end
+
+-- Removes the carried thing without giving it to anyone. Returns the carry state.
+local function clear(player)
+	local state = carrying[player]
+	if not state then
+		return nil
+	end
+	carrying[player] = nil
+	if state.visual then
+		state.visual:Destroy()
+	end
+	if state.highlight then
+		state.highlight:Destroy()
+	end
+	player:SetAttribute("Carrying", nil)
+	CarryService.applySpeed(player)
+	return state
+end
+
+local function returnStolen(state, reasonText)
+	Economy.lockedIds[state.starling.id] = nil
+	if state.victim and state.victim.Parent then
+		Economy.refresh(state.victim)
+		if reasonText then
+			Notify.player(state.victim, reasonText, Notify.GOOD)
+		end
+	end
+end
+
+-- Drops whatever the player carries. Stars land on the ground; stolen Starlings go home.
+function CarryService.drop(player, reason)
+	local root = rootOf(player)
+	local position = root and root.Position
+	local state = clear(player)
+	if not state then
+		return
+	end
+	if state.kind == "star" then
+		if position and CarryService.onDropStar then
+			CarryService.onDropStar(position - Vector3.new(0, 2, 0), state.starling)
+		end
+	else
+		returnStolen(state, "Your " .. state.starling.species .. " came back home! (" .. (reason or "dropped") .. ")")
+	end
+end
+
+local function deliver(player, state)
+	clear(player)
+	local data = DataService.get(player)
+	if not data then
+		if state.kind == "stolen" then
+			returnStolen(state)
+		end
+		return
+	end
+
+	local starling = state.starling
+	local rarity = Config.Rarities[starling.rarity]
+
+	if state.kind == "stolen" then
+		local victim = state.victim
+		local victimData = victim and victim.Parent and DataService.get(victim)
+		Economy.lockedIds[starling.id] = nil
+		if not victimData or not Economy.removeStarling(victimData, starling.id) then
+			Notify.player(player, "The Starling slipped away...", Notify.BAD)
+			return
+		end
+		Economy.refresh(victim)
+		Notify.player(victim, player.DisplayName .. " stole your " .. Util.starlingTitle(starling) .. "!", Notify.BAD)
+		Economy.giveStarling(player, data, starling)
+		Notify.player(player, "Stole a " .. rarity.name .. " " .. Util.starlingTitle(starling) .. "! 😈", rarity.color)
+	else
+		Economy.giveStarling(player, data, starling)
+		Notify.player(player, "+ " .. Util.starlingTitle(starling) .. " (" .. Util.format(Util.starlingIncome(starling)) .. "/s)", rarity.color)
+	end
+	Economy.refresh(player)
+	if CarryService.onDelivered then
+		CarryService.onDelivered(player, starling)
+	end
+end
+
+function CarryService.tackle(player)
+	local now = os.clock()
+	if carrying[player] or (lastTackle[player] and now - lastTackle[player] < Config.Carry.TackleCooldown) then
+		return
+	end
+	local root = rootOf(player)
+	if not root then
+		return
+	end
+
+	local target, best = nil, Config.Carry.TackleRange
+	for other in carrying do
+		local otherRoot = rootOf(other)
+		if other ~= player and otherRoot then
+			local distance = (otherRoot.Position - root.Position).Magnitude
+			if distance <= best then
+				target, best = other, distance
+			end
+		end
+	end
+	lastTackle[player] = now
+	if not target then
+		return
+	end
+
+	local state = carrying[target]
+	CarryService.drop(target, "tagged by " .. player.DisplayName)
+	Notify.player(target, player.DisplayName .. " tackled you!", Notify.BAD)
+	if state and state.kind == "stolen" then
+		Notify.player(player, "You stopped the thief! 🛡️", Notify.GOOD)
+	else
+		Notify.player(player, "Tackle! The star dropped — grab it!", Notify.GOOD)
+	end
+end
+
+function CarryService.onCharacter(player, character)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if not humanoid then
+		return
+	end
+	CarryService.applySpeed(player)
+	humanoid.Died:Connect(function()
+		CarryService.drop(player, "thief fell")
+	end)
+end
+
+function CarryService.onLeave(player)
+	if carrying[player] then
+		CarryService.drop(player, "thief left")
+	end
+	-- Thieves carrying this player's Starlings lose them (the Starling stays with its owner).
+	for thief, state in carrying do
+		if state.victim == player then
+			clear(thief)
+			Economy.lockedIds[state.starling.id] = nil
+			Notify.player(thief, "The owner left — the Starling vanished!", Notify.BAD)
+		end
+	end
+	lastTackle[player] = nil
+end
+
+function CarryService.start()
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			for player, state in carrying do
+				local root = rootOf(player)
+				local base = BaseService.getBase(player)
+				if not player.Parent or not root then
+					CarryService.drop(player, "dropped")
+				elseif state.kind == "stolen" and os.clock() - state.startedAt > Config.Carry.StealTimeout then
+					CarryService.drop(player, "too slow")
+					Notify.player(player, "Too slow! The Starling flew back home.", Notify.BAD)
+				elseif base and BaseService.isInside(base, root.Position) then
+					deliver(player, state)
+				end
+			end
+		end
+	end)
+end
+
+-- Used by StealService to see which Players are holding someone's Starling.
+function CarryService.stateOf(player)
+	return carrying[player]
+end
+
+function CarryService.allCarriers()
+	local list = {}
+	for player in carrying do
+		if player.Parent then
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	lastTackle[player] = nil
+end)
+
+return CarryService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="9">
+        <Properties>
+          <string name="Name">DataService</string>
+          <string name="Source"><![CDATA[-- Loads and saves each player's progress with DataStoreService.
+-- In Studio, saving only works after: Game Settings > Security >
+-- "Enable Studio Access to API Services". Without it the game still runs,
+-- it just doesn't save (players are told).
+
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+
+local STORE_NAME = "CatchAStar_v1"
+local MAX_RECEIPTS = 50
+
+local DataService = {}
+DataService.profiles = {} -- [Player] = data table
+DataService.savingDisabled = {} -- [Player] = true when the load failed (never overwrite real data)
+
+local store
+do
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(STORE_NAME)
+	end)
+	if ok then
+		store = result
+	else
+		warn("[DataService] DataStore unavailable:", result)
+	end
+end
+
+local function defaultData()
+	return {
+		version = 1,
+		stardust = 0,
+		totalEarned = 0,
+		starlings = {}, -- array of { id, species, rarity, mutation, size }
+		upgrades = { Speed = 0, Radius = 0, Pedestals = 0, Shield = 0 },
+		discovered = {}, -- [species] = true
+		constellations = {}, -- [name] = true
+		playSeconds = 0,
+		lastOnline = 0,
+		streakDay = 0,
+		lastDailyClaim = 0,
+		starterBought = false,
+		tutorialDone = false,
+		luckUntil = 0, -- os.time() when the personal luck boost ends
+		stardustBoostUntil = 0,
+		receipts = {},
+	}
+end
+
+local function reconcile(data)
+	local defaults = defaultData()
+	for key, value in defaults do
+		if data[key] == nil then
+			data[key] = value
+		end
+	end
+	for key, value in defaults.upgrades do
+		if data.upgrades[key] == nil then
+			data.upgrades[key] = value
+		end
+	end
+	return data
+end
+
+local function keyFor(player)
+	return "player_" .. player.UserId
+end
+
+-- Yields. Returns the data table, or nil if the player left during loading.
+function DataService.load(player)
+	local data
+	if store then
+		local attempts = if RunService:IsStudio() then 1 else 3
+		for attempt = 1, attempts do
+			local ok, result = pcall(function()
+				return store:GetAsync(keyFor(player))
+			end)
+			if ok then
+				data = result or defaultData()
+				break
+			end
+			warn(string.format("[DataService] Load failed for %s (try %d): %s", player.Name, attempt, tostring(result)))
+			if attempt < attempts then
+				task.wait(2)
+			end
+		end
+	end
+
+	if not data then
+		DataService.savingDisabled[player] = true
+		data = defaultData()
+	end
+	reconcile(data)
+
+	if not player.Parent then
+		return nil
+	end
+	DataService.profiles[player] = data
+	return data
+end
+
+function DataService.get(player)
+	return DataService.profiles[player]
+end
+
+function DataService.isSaving(player)
+	return store ~= nil and not DataService.savingDisabled[player]
+end
+
+-- Yields. Returns true on success.
+function DataService.save(player)
+	local data = DataService.profiles[player]
+	if not data or not DataService.isSaving(player) then
+		return false
+	end
+	while #data.receipts > MAX_RECEIPTS do
+		table.remove(data.receipts, 1)
+	end
+	local ok, err = pcall(function()
+		store:UpdateAsync(keyFor(player), function()
+			return data
+		end)
+	end)
+	if not ok then
+		warn("[DataService] Save failed for", player.Name, err)
+	end
+	return ok
+end
+
+-- Call when the player leaves (after other systems have cleaned up).
+function DataService.release(player)
+	local data = DataService.profiles[player]
+	if data then
+		data.lastOnline = os.time()
+		DataService.save(player)
+	end
+	DataService.profiles[player] = nil
+	DataService.savingDisabled[player] = nil
+end
+
+function DataService.startAutosave(interval)
+	task.spawn(function()
+		while true do
+			task.wait(interval)
+			for player, data in DataService.profiles do
+				data.lastOnline = os.time()
+				task.spawn(DataService.save, player)
+			end
+		end
+	end)
+end
+
+function DataService.saveAllOnShutdown()
+	game:BindToClose(function()
+		if RunService:IsStudio() and not store then
+			return
+		end
+		local pending = 0
+		for player, data in DataService.profiles do
+			pending += 1
+			data.lastOnline = os.time()
+			task.spawn(function()
+				DataService.save(player)
+				pending -= 1
+			end)
+		end
+		local started = os.clock()
+		while pending > 0 and os.clock() - started < 25 do
+			task.wait(0.1)
+		end
+	end)
+end
+
+return DataService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">Economy</string>
+          <string name="Source"><![CDATA[-- Owned Starlings, income, luck, fusing and constellations.
+-- Other systems call Economy.refresh(player) after changing a player's data;
+-- that recalculates income, updates the base and sends the client a snapshot.
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Util = require(Shared.Util)
+
+local DataService = require(script.Parent.DataService)
+local Notify = require(script.Parent.Notify)
+
+local Economy = {}
+
+Economy.rng = Random.new()
+Economy.lockedIds = {} -- [starlingId] = true while it is being carried by a thief
+Economy.baseIncome = {} -- [Player] = income/s before multipliers (cached)
+Economy.serverLuckUntil = 0
+
+local changedCallbacks = {}
+
+function Economy.onChanged(callback)
+	table.insert(changedCallbacks, callback)
+end
+
+function Economy.newId()
+	return HttpService:GenerateGUID(false)
+end
+
+function Economy.hasPass(player, key)
+	return player:GetAttribute("Pass_" .. key) == true
+end
+
+function Economy.pedestalCount(player, data)
+	local count = Config.StartPedestals + data.upgrades.Pedestals
+	if Economy.hasPass(player, "ExtraPedestals") then
+		count += Config.ExtraPedestalsPass
+	end
+	return count
+end
+
+function Economy.maxOwned(player, data)
+	return Config.MaxOwned + Economy.pedestalCount(player, data)
+end
+
+local function byIncome(a, b)
+	local ia, ib = Util.starlingIncome(a), Util.starlingIncome(b)
+	if ia ~= ib then
+		return ia > ib
+	end
+	return a.id < b.id
+end
+
+-- The Starlings currently earning on pedestals: the best ones, automatically.
+function Economy.placed(player, data)
+	local list = {}
+	for _, starling in data.starlings do
+		if not Economy.lockedIds[starling.id] then
+			table.insert(list, starling)
+		end
+	end
+	table.sort(list, byIncome)
+	local count = Economy.pedestalCount(player, data)
+	local placed = {}
+	for i = 1, math.min(count, #list) do
+		placed[i] = list[i]
+	end
+	return placed
+end
+
+function Economy.constellationBonus(data)
+	local stardust, luck = 0, 0
+	for _, constellation in Config.Constellations do
+		if data.constellations[constellation.name] then
+			stardust += constellation.stardustBonus
+			luck += constellation.luckBonus
+		end
+	end
+	return stardust, luck
+end
+
+function Economy.stardustMultiplier(player, data)
+	local bonus = Economy.constellationBonus(data)
+	local mult = 1 + bonus
+	if Economy.hasPass(player, "VIP") then
+		mult *= 1.1
+	end
+	if Economy.hasPass(player, "DoubleStardust") then
+		mult *= 2
+	end
+	if data.stardustBoostUntil > os.time() then
+		mult *= 2
+	end
+	return mult
+end
+
+-- extra: extra multiplier from the event (e.g. Meteor Shower).
+function Economy.luck(_player, data, extra)
+	local _, constellationLuck = Economy.constellationBonus(data)
+	local luck = 1 + constellationLuck
+	if data.luckUntil > os.time() then
+		luck *= 2
+	end
+	if Economy.serverLuckUntil > os.time() then
+		luck *= 2
+	end
+	return luck * (extra or 1)
+end
+
+function Economy.incomePerSecond(player, data)
+	return (Economy.baseIncome[player] or 0) * Economy.stardustMultiplier(player, data)
+end
+
+function Economy.addStardust(player, data, amount)
+	data.stardust += amount
+	data.totalEarned += amount
+	player:SetAttribute("Stardust", data.stardust)
+end
+
+function Economy.findStarling(data, id)
+	for i, starling in data.starlings do
+		if starling.id == id then
+			return starling, i
+		end
+	end
+	return nil, nil
+end
+
+function Economy.removeStarling(data, id)
+	local _, index = Economy.findStarling(data, id)
+	if index then
+		return table.remove(data.starlings, index)
+	end
+	return nil
+end
+
+local function checkConstellations(player, data)
+	for _, constellation in Config.Constellations do
+		if not data.constellations[constellation.name] then
+			local complete = true
+			for _, species in constellation.species do
+				if not data.discovered[species] then
+					complete = false
+					break
+				end
+			end
+			if complete then
+				data.constellations[constellation.name] = true
+				Notify.effect(player, "Constellation", constellation.name)
+				Notify.all(player.DisplayName .. " completed the " .. constellation.name .. " constellation! 🌌", Notify.GOLD)
+			end
+		end
+	end
+end
+
+-- Gives a Starling to a player. Returns "added" or "sold" (storage full).
+-- Does NOT call refresh; callers do that once they're done.
+function Economy.giveStarling(player, data, starling)
+	starling.id = starling.id or Economy.newId()
+	data.discovered[starling.species] = true
+	checkConstellations(player, data)
+
+	if #data.starlings >= Economy.maxOwned(player, data) then
+		local value = Util.starlingIncome(starling) * Config.OverflowSellSeconds
+		Economy.addStardust(player, data, value)
+		Notify.player(player, "Storage full! Sold " .. starling.species .. " for " .. Util.format(value) .. " Stardust", Notify.BAD)
+		return "sold"
+	end
+	table.insert(data.starlings, starling)
+	return "added"
+end
+
+-- Fuse Config.FuseCount Starlings of the same species and rarity into one of the next rarity.
+function Economy.fuse(player, data, species, rarity)
+	if type(species) ~= "string" or type(rarity) ~= "number" then
+		return
+	end
+	if rarity >= #Config.Rarities then
+		Notify.player(player, "Mythics can't be fused any higher!", Notify.BAD)
+		return
+	end
+
+	local matches = {}
+	for _, starling in data.starlings do
+		if starling.species == species and starling.rarity == rarity and not Economy.lockedIds[starling.id] then
+			table.insert(matches, starling)
+		end
+	end
+	if #matches < Config.FuseCount then
+		Notify.player(player, "You need " .. Config.FuseCount .. " of the same Starling to fuse.", Notify.BAD)
+		return
+	end
+
+	-- Use the weakest copies; keep the best mutation among them.
+	table.sort(matches, function(a, b)
+		return byIncome(b, a)
+	end)
+	local bestMutation = "None"
+	local bestMult = 1
+	for i = 1, Config.FuseCount do
+		local mutation = Util.findByName(Config.Mutations, matches[i].mutation)
+		if mutation and mutation.mult > bestMult then
+			bestMult = mutation.mult
+			bestMutation = mutation.name
+		end
+		Economy.removeStarling(data, matches[i].id)
+	end
+
+	local result = Util.rollStarling(Economy.rng, { rarity = rarity + 1, mutation = bestMutation, size = "Normal" })
+	Economy.giveStarling(player, data, result)
+	local rarityInfo = Config.Rarities[result.rarity]
+	Notify.effect(player, "Fuse", { title = Util.starlingTitle(result), rarity = rarityInfo.name })
+	Notify.player(player, "Fused into a " .. rarityInfo.name .. " " .. Util.starlingTitle(result) .. "!", rarityInfo.color)
+	Economy.refresh(player)
+end
+
+-- Recalculates income and tells every listener (base visuals, client snapshot).
+function Economy.refresh(player)
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+	local total = 0
+	for _, starling in Economy.placed(player, data) do
+		total += Util.starlingIncome(starling)
+	end
+	Economy.baseIncome[player] = total
+	player:SetAttribute("Stardust", data.stardust)
+	player:SetAttribute("Income", Economy.incomePerSecond(player, data))
+	for _, callback in changedCallbacks do
+		task.spawn(callback, player, data)
+	end
+end
+
+function Economy.setServerLuck(untilTime)
+	Economy.serverLuckUntil = untilTime
+	Workspace:SetAttribute("ServerLuckUntil", untilTime)
+end
+
+function Economy.cleanup(player)
+	Economy.baseIncome[player] = nil
+end
+
+-- Re-sends snapshots to everyone (e.g. after server luck changes).
+function Economy.refreshAll()
+	for _, player in Players:GetPlayers() do
+		Economy.refresh(player)
+	end
+end
+
+return Economy
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="11">
+        <Properties>
+          <string name="Name">Main</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[-- Starts every system and connects players to them.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Remotes = require(Shared.Remotes)
+local Util = require(Shared.Util)
+
+local Server = script.Parent
+local MapBuilder = require(Server.MapBuilder)
+local DataService = require(Server.DataService)
+local Economy = require(Server.Economy)
+local BaseService = require(Server.BaseService)
+local CarryService = require(Server.CarryService)
+local StarService = require(Server.StarService)
+local StealService = require(Server.StealService)
+local ShopService = require(Server.ShopService)
+local RewardService = require(Server.RewardService)
+local Notify = require(Server.Notify)
+
+local map = MapBuilder.ensure()
+BaseService.init(map)
+CarryService.start()
+StarService.start()
+StealService.start()
+ShopService.start()
+DataService.startAutosave(120)
+DataService.saveAllOnShutdown()
+
+---------------------------------------------------------------------------
+-- Snapshot sent to the client whenever a player's data changes
+---------------------------------------------------------------------------
+
+local function buildSnapshot(player, data)
+	local placedIds = {}
+	for _, starling in Economy.placed(player, data) do
+		placedIds[starling.id] = true
+	end
+	local passes = {}
+	for key in Config.Passes do
+		passes[key] = Economy.hasPass(player, key)
+	end
+	local _, constellationLuck = Economy.constellationBonus(data)
+	return {
+		starlings = data.starlings,
+		placedIds = placedIds,
+		lockedIds = Economy.lockedIds,
+		pedestals = Economy.pedestalCount(player, data),
+		maxOwned = Economy.maxOwned(player, data),
+		upgrades = data.upgrades,
+		discovered = data.discovered,
+		constellations = data.constellations,
+		starterBought = data.starterBought,
+		streakDay = data.streakDay,
+		passes = passes,
+		luckUntil = data.luckUntil,
+		stardustBoostUntil = data.stardustBoostUntil,
+		constellationLuck = constellationLuck,
+		saving = DataService.isSaving(player),
+	}
+end
+
+Economy.onChanged(function(player, data)
+	BaseService.render(player, data)
+	if player.Parent then
+		Remotes.Snapshot:FireClient(player, buildSnapshot(player, data))
+	end
+end)
+
+CarryService.onDelivered = function(player)
+	StarService.onDelivered(player)
+end
+
+---------------------------------------------------------------------------
+-- Players
+---------------------------------------------------------------------------
+
+local function makeLeaderstats(player)
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	local stardust = Instance.new("StringValue")
+	stardust.Name = "Stardust"
+	stardust.Value = "0"
+	stardust.Parent = stats
+	local income = Instance.new("StringValue")
+	income.Name = "Per Sec"
+	income.Value = "0"
+	income.Parent = stats
+	stats.Parent = player
+end
+
+local function onCharacterAdded(player, character)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if not root then
+		return
+	end
+	task.wait() -- let the default spawn finish before moving
+	if BaseService.getBase(player) then
+		character:PivotTo(BaseService.spawnCFrame(player))
+	end
+	CarryService.onCharacter(player, character)
+end
+
+local function onPlayerAdded(player)
+	makeLeaderstats(player)
+	player.CharacterAdded:Connect(function(character)
+		onCharacterAdded(player, character)
+	end)
+
+	local base = BaseService.assign(player)
+	if not base then
+		player:Kick("This server is full — please join another one!")
+		return
+	end
+
+	local data = DataService.load(player)
+	if not data then
+		return -- left while loading
+	end
+
+	ShopService.onPlayerReady(player)
+	if not player.Parent then
+		return
+	end
+	StealService.onPlayerReady(player, data)
+	Economy.refresh(player)
+	RewardService.onPlayerReady(player, data)
+	Economy.refresh(player)
+
+	if player.Character then
+		BaseService.teleportHome(player)
+		CarryService.applySpeed(player)
+	end
+	StarService.onPlayerReady(player, data)
+
+	if not DataService.isSaving(player) then
+		Notify.player(
+			player,
+			"⚠️ Saving is OFF. In Studio: Game Settings > Security > Enable Studio Access to API Services.",
+			Notify.BAD
+		)
+	end
+end
+
+local function onPlayerRemoving(player)
+	CarryService.onLeave(player)
+	StarService.onLeave(player)
+	Economy.cleanup(player)
+	BaseService.release(player)
+	DataService.release(player)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+Players.PlayerRemoving:Connect(onPlayerRemoving)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, player)
+end
+
+---------------------------------------------------------------------------
+-- Income tick (every second)
+---------------------------------------------------------------------------
+
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for player, data in DataService.profiles do
+			if player.Parent then
+				local income = Economy.incomePerSecond(player, data)
+				Economy.addStardust(player, data, income)
+				data.playSeconds += 1
+				player:SetAttribute("Income", income)
+				player:SetAttribute("Luck", Economy.luck(player, data))
+				local stats = player:FindFirstChild("leaderstats")
+				if stats then
+					stats.Stardust.Value = Util.format(data.stardust)
+					stats["Per Sec"].Value = Util.format(income)
+				end
+			end
+		end
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Client actions
+---------------------------------------------------------------------------
+
+local lastAction = {}
+
+Remotes.Action.OnServerEvent:Connect(function(player, action, arg)
+	if type(action) ~= "string" then
+		return
+	end
+	local now = os.clock()
+	if lastAction[player] and now - lastAction[player] < 0.15 then
+		return
+	end
+	lastAction[player] = now
+
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+
+	if action == "Tackle" then
+		CarryService.tackle(player)
+	elseif action == "Shield" then
+		StealService.activateShield(player)
+	elseif action == "BuyUpgrade" and type(arg) == "string" then
+		ShopService.buyUpgrade(player, arg)
+	elseif action == "BuyProduct" and type(arg) == "string" then
+		ShopService.promptProduct(player, arg)
+	elseif action == "BuyPass" and type(arg) == "string" then
+		ShopService.promptPass(player, arg)
+	elseif action == "Fuse" and type(arg) == "table" then
+		Economy.fuse(player, data, arg.species, arg.rarity)
+	elseif action == "Home" then
+		if CarryService.isCarrying(player) then
+			Notify.player(player, "You can't teleport while carrying something!", Notify.BAD)
+		else
+			BaseService.teleportHome(player)
+		end
+	end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	lastAction[player] = nil
+end)
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="12">
+        <Properties>
+          <string name="Name">MapBuilder</string>
+          <string name="Source"><![CDATA[-- Builds a playable placeholder map so the game works the moment it's opened.
+-- If Workspace already has a folder named "Map" with a "Bases" folder inside
+-- (for example, one you built by hand in Studio), that one is used instead.
+--
+-- A hand-built base needs: a Model in Map.Bases with
+--   Floor (Part), Spawn (Part), Sign (Part), ShieldDome (Part),
+--   and a "Pedestals" folder of Parts named P1, P2, ... (top surface facing up).
+
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+
+local MapBuilder = {}
+
+local BASE_COUNT = 8
+local BASE_RING_RADIUS = 135
+local FLOOR_SIZE = 38
+local PEDESTAL_COLUMNS = 5
+local PEDESTAL_ROWS = 3
+local BASE_COLORS = {
+	Color3.fromRGB(95, 70, 160),
+	Color3.fromRGB(60, 110, 170),
+	Color3.fromRGB(50, 140, 130),
+	Color3.fromRGB(70, 150, 80),
+	Color3.fromRGB(170, 140, 60),
+	Color3.fromRGB(175, 95, 55),
+	Color3.fromRGB(165, 60, 85),
+	Color3.fromRGB(140, 70, 150),
+}
+
+local function part(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for key, value in props do
+		if key ~= "Parent" then
+			p[key] = value
+		end
+	end
+	p.Parent = props.Parent
+	return p
+end
+
+local function label(parent, text, size, offset)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Label"
+	gui.Size = size
+	gui.StudsOffset = offset
+	gui.AlwaysOnTop = false
+	gui.MaxDistance = 250
+	gui.Parent = parent
+	local textLabel = Instance.new("TextLabel")
+	textLabel.Name = "Text"
+	textLabel.Size = UDim2.fromScale(1, 1)
+	textLabel.BackgroundTransparency = 1
+	textLabel.Font = Enum.Font.FredokaOne
+	textLabel.TextScaled = true
+	textLabel.TextColor3 = Color3.new(1, 1, 1)
+	textLabel.TextStrokeTransparency = 0.3
+	textLabel.Text = text
+	textLabel.Parent = gui
+	return textLabel
+end
+
+local function setupLighting()
+	Lighting.ClockTime = 0
+	Lighting.Brightness = 1.5
+	Lighting.Ambient = Color3.fromRGB(80, 80, 120)
+	Lighting.OutdoorAmbient = Color3.fromRGB(100, 100, 150)
+	Lighting.GlobalShadows = true
+	if not Lighting:FindFirstChildOfClass("Atmosphere") then
+		local atmosphere = Instance.new("Atmosphere")
+		atmosphere.Density = 0.25
+		atmosphere.Color = Color3.fromRGB(70, 70, 130)
+		atmosphere.Decay = Color3.fromRGB(40, 30, 90)
+		atmosphere.Glare = 0
+		atmosphere.Haze = 1
+		atmosphere.Parent = Lighting
+	end
+	if not Lighting:FindFirstChildOfClass("BloomEffect") then
+		local bloom = Instance.new("BloomEffect")
+		bloom.Intensity = 0.6
+		bloom.Size = 30
+		bloom.Threshold = 0.9
+		bloom.Parent = Lighting
+	end
+end
+
+local function buildBase(index, parent)
+	local angle = (index - 1) / BASE_COUNT * math.pi * 2
+	local position = Vector3.new(math.cos(angle) * BASE_RING_RADIUS, 0, math.sin(angle) * BASE_RING_RADIUS)
+	-- Base faces the map center (local -Z points at the center).
+	local baseCFrame = CFrame.lookAt(position, Vector3.new(0, 0, 0))
+	local color = BASE_COLORS[(index - 1) % #BASE_COLORS + 1]
+
+	local model = Instance.new("Model")
+	model.Name = "Base" .. index
+
+	local floor = part({
+		Name = "Floor",
+		Size = Vector3.new(FLOOR_SIZE, 1, FLOOR_SIZE),
+		CFrame = baseCFrame * CFrame.new(0, 0.5, 0),
+		Color = color,
+		Material = Enum.Material.SmoothPlastic,
+		Parent = model,
+	})
+	model.PrimaryPart = floor
+
+	-- Glowing edge so bases are easy to see at night.
+	part({
+		Name = "Edge",
+		Size = Vector3.new(FLOOR_SIZE + 1, 0.4, FLOOR_SIZE + 1),
+		CFrame = baseCFrame * CFrame.new(0, 0.3, 0),
+		Color = color:Lerp(Color3.new(1, 1, 1), 0.4),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+		Parent = model,
+	})
+
+	local pedestals = Instance.new("Folder")
+	pedestals.Name = "Pedestals"
+	pedestals.Parent = model
+	local n = 0
+	for row = 1, PEDESTAL_ROWS do
+		for column = 1, PEDESTAL_COLUMNS do
+			n += 1
+			local x = (column - (PEDESTAL_COLUMNS + 1) / 2) * 6.5
+			local z = -2 + (row - 1) * 7.5
+			part({
+				Name = "P" .. n,
+				Size = Vector3.new(4, 2, 4),
+				CFrame = baseCFrame * CFrame.new(x, 2, z),
+				Color = Color3.fromRGB(45, 45, 70),
+				Material = Enum.Material.SmoothPlastic,
+				Parent = pedestals,
+			})
+		end
+	end
+
+	part({
+		Name = "Spawn",
+		Size = Vector3.new(4, 1, 4),
+		CFrame = baseCFrame * CFrame.new(0, 1.5, -13),
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		Parent = model,
+	})
+
+	local sign = part({
+		Name = "Sign",
+		Size = Vector3.new(1, 1, 1),
+		CFrame = baseCFrame * CFrame.new(0, 14, -FLOOR_SIZE / 2),
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		Parent = model,
+	})
+	label(sign, "Empty Base", UDim2.fromOffset(320, 70), Vector3.zero)
+
+	part({
+		Name = "ShieldDome",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(FLOOR_SIZE * 1.5, FLOOR_SIZE * 1.5, FLOOR_SIZE * 1.5),
+		CFrame = baseCFrame,
+		Color = Color3.fromRGB(110, 200, 255),
+		Material = Enum.Material.ForceField,
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		Parent = model,
+	})
+
+	model.Parent = parent
+	return model
+end
+
+function MapBuilder.ensure()
+	setupLighting()
+
+	local existing = Workspace:FindFirstChild("Map")
+	if existing and existing:FindFirstChild("Bases") then
+		return existing
+	end
+
+	local map = Instance.new("Folder")
+	map.Name = "Map"
+
+	-- Island (a flat cylinder).
+	part({
+		Name = "Island",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(6, 400, 400),
+		CFrame = CFrame.new(0, -3, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(45, 70, 85),
+		Material = Enum.Material.Grass,
+		Parent = map,
+	})
+
+	-- Star field marker ring.
+	part({
+		Name = "FieldRing",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.2, 180, 180),
+		CFrame = CFrame.new(0, 0.05, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(60, 90, 120),
+		Material = Enum.Material.SmoothPlastic,
+		CanCollide = false,
+		Parent = map,
+	})
+
+	-- Observatory in the middle.
+	local observatory = part({
+		Name = "Observatory",
+		Size = Vector3.new(22, 12, 22),
+		CFrame = CFrame.new(0, 6, 0),
+		Color = Color3.fromRGB(60, 60, 95),
+		Material = Enum.Material.Slate,
+		Parent = map,
+	})
+	part({
+		Name = "ObservatoryDome",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(18, 18, 18),
+		CFrame = CFrame.new(0, 12, 0),
+		Color = Color3.fromRGB(120, 140, 220),
+		Material = Enum.Material.Glass,
+		Transparency = 0.3,
+		Parent = map,
+	})
+	label(observatory, "✨ " .. "CATCH A STAR" .. " ✨", UDim2.fromOffset(400, 80), Vector3.new(0, 20, 0))
+
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "FallbackSpawn"
+	spawn.Anchored = true
+	spawn.Neutral = true
+	spawn.Size = Vector3.new(8, 1, 8)
+	spawn.CFrame = CFrame.new(0, 0.6, 26)
+	spawn.Transparency = 1
+	spawn.CanCollide = false
+	spawn.Duration = 0
+	spawn.Parent = map
+
+	local bases = Instance.new("Folder")
+	bases.Name = "Bases"
+	bases.Parent = map
+	for i = 1, BASE_COUNT do
+		buildBase(i, bases)
+	end
+
+	map:SetAttribute("Center", Vector3.zero)
+	map.Parent = Workspace
+	return map
+end
+
+return MapBuilder
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">Notify</string>
+          <string name="Source"><![CDATA[-- Small helpers for sending messages to players.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Remotes = require(ReplicatedStorage:WaitForChild("Shared").Remotes)
+
+local Notify = {}
+
+Notify.GOOD = Color3.fromRGB(120, 255, 150)
+Notify.BAD = Color3.fromRGB(255, 110, 110)
+Notify.INFO = Color3.fromRGB(200, 220, 255)
+Notify.GOLD = Color3.fromRGB(255, 215, 80)
+
+function Notify.player(player, text, color)
+	Remotes.Notify:FireClient(player, text, color or Notify.INFO)
+end
+
+function Notify.all(text, color)
+	Remotes.Notify:FireAllClients(text, color or Notify.INFO)
+end
+
+function Notify.allExcept(except, text, color)
+	for _, player in Players:GetPlayers() do
+		if player ~= except then
+			Remotes.Notify:FireClient(player, text, color or Notify.INFO)
+		end
+	end
+end
+
+-- Big on-screen moments: "Shower", "RareCatch", "Constellation", "Daily"...
+function Notify.effect(player, kind, payload)
+	if player then
+		Remotes.Effect:FireClient(player, kind, payload)
+	else
+		Remotes.Effect:FireAllClients(kind, payload)
+	end
+end
+
+return Notify
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">RewardService</string>
+          <string name="Source"><![CDATA[-- Offline earnings and the daily login streak.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Util = require(Shared.Util)
+
+local Economy = require(script.Parent.Economy)
+local Notify = require(script.Parent.Notify)
+
+local RewardService = {}
+
+-- Call after Economy.refresh so income is known.
+function RewardService.onPlayerReady(player, data)
+	local now = os.time()
+
+	-- Offline earnings
+	if data.lastOnline > 0 then
+		local capHours = if Economy.hasPass(player, "AutoCollect") then Config.Offline.PassCapHours else Config.Offline.CapHours
+		local seconds = math.clamp(now - data.lastOnline, 0, capHours * 3600)
+		local earned = math.floor(Economy.incomePerSecond(player, data) * seconds)
+		if earned > 0 then
+			Economy.addStardust(player, data, earned)
+			Notify.effect(player, "Offline", { amount = earned, seconds = seconds })
+			Notify.player(player, "Welcome back! Your Starlings earned " .. Util.format(earned) .. " Stardust while you were away ✨", Notify.GOLD)
+		end
+	end
+
+	-- Daily streak
+	local sinceClaim = now - data.lastDailyClaim
+	if sinceClaim >= Config.DailyClaimHours * 3600 then
+		if sinceClaim > Config.DailyStreakResetHours * 3600 or data.streakDay >= #Config.Daily then
+			data.streakDay = 0
+		end
+		data.streakDay += 1
+		data.lastDailyClaim = now
+		local reward = Config.Daily[data.streakDay]
+		if reward.epicStar then
+			local starling = Util.rollStarling(Economy.rng, { rarity = 4, mutation = "None", size = "Normal" })
+			Economy.giveStarling(player, data, starling)
+			Notify.player(player, "📅 Day 7 reward: a free Epic " .. starling.species .. "!", Notify.GOLD)
+		else
+			local amount = math.max(reward.base, Economy.incomePerSecond(player, data) * reward.incomeSeconds)
+			Economy.addStardust(player, data, amount)
+			Notify.player(player, "📅 Day " .. data.streakDay .. " login reward: " .. Util.format(amount) .. " Stardust!", Notify.GOLD)
+		end
+		Notify.effect(player, "Daily", { day = data.streakDay })
+	end
+end
+
+return RewardService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="15">
+        <Properties>
+          <string name="Name">ShopService</string>
+          <string name="Source"><![CDATA[-- Stardust upgrades, Robux developer products and game passes.
+-- Robux purchases are always prompted by the server, so the server can refuse
+-- paid random items for players where they are restricted.
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local PolicyService = game:GetService("PolicyService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Util = require(Shared.Util)
+
+local CarryService = require(script.Parent.CarryService)
+local DataService = require(script.Parent.DataService)
+local Economy = require(script.Parent.Economy)
+local Notify = require(script.Parent.Notify)
+local StarService = require(script.Parent.StarService)
+local StealService = require(script.Parent.StealService)
+
+local ShopService = {}
+
+local productKeyById = {}
+for key, product in Config.Products do
+	if product.id ~= 0 then
+		productKeyById[product.id] = key
+	end
+end
+local passKeyById = {}
+for key, pass in Config.Passes do
+	if pass.id ~= 0 then
+		passKeyById[pass.id] = key
+	end
+end
+
+local function isRestricted(player)
+	return player:GetAttribute("RandomRestricted") ~= false
+end
+
+---------------------------------------------------------------------------
+-- Stardust upgrades
+---------------------------------------------------------------------------
+
+function ShopService.buyUpgrade(player, name)
+	local data = DataService.get(player)
+	local upgrade = Config.Upgrades[name]
+	if not data or not upgrade then
+		return
+	end
+	local level = data.upgrades[name]
+	if level >= upgrade.max then
+		Notify.player(player, upgrade.display .. " is maxed out!", Notify.INFO)
+		return
+	end
+	local cost = Util.upgradeCost(name, level)
+	if data.stardust < cost then
+		Notify.player(player, "Not enough Stardust (" .. Util.format(cost) .. " needed)", Notify.BAD)
+		return
+	end
+	data.stardust -= cost
+	data.upgrades[name] = level + 1
+	CarryService.applySpeed(player)
+	Economy.refresh(player)
+	Notify.player(player, upgrade.display .. " upgraded to level " .. (level + 1) .. "!", Notify.GOOD)
+end
+
+---------------------------------------------------------------------------
+-- Granting purchases
+---------------------------------------------------------------------------
+
+local function grantProduct(player, data, key)
+	local now = os.time()
+	if key == "StarterPack" then
+		data.starterBought = true
+		local starling
+		if isRestricted(player) then
+			starling = Util.rollStarling(Economy.rng, {
+				rarity = 4,
+				species = Config.StarterPackFixedSpecies,
+				mutation = "None",
+				size = "Normal",
+			})
+		else
+			starling = Util.rollStarling(Economy.rng, { rarity = 4 })
+		end
+		Economy.giveStarling(player, data, starling)
+		data.stardustBoostUntil = math.max(data.stardustBoostUntil, now) + 1800
+		Notify.player(player, "Starter Pack! You got " .. Util.starlingTitle(starling) .. " + 2x Stardust!", Notify.GOLD)
+	elseif key == "Luck15" then
+		data.luckUntil = math.max(data.luckUntil, now) + 900
+		Notify.player(player, "🍀 Luck x2 for 15 minutes!", Notify.GOOD)
+	elseif key == "ServerLuck" then
+		Economy.setServerLuck(math.max(Economy.serverLuckUntil, now) + 600)
+		Notify.all("🍀 " .. player.DisplayName .. " gave the WHOLE SERVER Luck x2 for 10 minutes! Thank them!", Notify.GOLD)
+		Economy.refreshAll()
+	elseif key == "MeteorShower" then
+		StarService.startShower(player.DisplayName)
+	elseif key == "Shield5" then
+		StealService.extendShield(player, 300)
+		Notify.player(player, "🛡️ Shield extended by 5 minutes!", Notify.GOOD)
+	else
+		local product = Config.Products[key]
+		if not product or not product.minutes then
+			error("Unknown product " .. tostring(key))
+		end
+		local income = Economy.incomePerSecond(player, data)
+		local amount = math.max(product.minimum, income * product.minutes * 60)
+		Economy.addStardust(player, data, amount)
+		Notify.player(player, "+" .. Util.format(amount) .. " Stardust! ✨", Notify.GOLD)
+	end
+	Economy.refresh(player)
+end
+
+local function setPass(player, key, owned)
+	player:SetAttribute("Pass_" .. key, owned)
+end
+
+---------------------------------------------------------------------------
+-- Prompting
+---------------------------------------------------------------------------
+
+function ShopService.promptProduct(player, key)
+	local product = Config.Products[key]
+	local data = DataService.get(player)
+	if not product or not data then
+		return
+	end
+	if product.random and isRestricted(player) then
+		Notify.player(player, "This item isn't available in your region.", Notify.BAD)
+		return
+	end
+	if key == "StarterPack" and data.starterBought then
+		Notify.player(player, "You already bought the Starter Pack!", Notify.INFO)
+		return
+	end
+	if product.id == 0 then
+		if RunService:IsStudio() then
+			Notify.player(player, "[Studio test] Free purchase: " .. product.display, Notify.INFO)
+			grantProduct(player, data, key)
+		else
+			Notify.player(player, "Coming soon!", Notify.INFO)
+		end
+		return
+	end
+	MarketplaceService:PromptProductPurchase(player, product.id)
+end
+
+function ShopService.promptPass(player, key)
+	local pass = Config.Passes[key]
+	if not pass or Economy.hasPass(player, key) then
+		return
+	end
+	if pass.id == 0 then
+		if RunService:IsStudio() then
+			Notify.player(player, "[Studio test] Free pass: " .. pass.display, Notify.INFO)
+			setPass(player, key, true)
+			CarryService.applySpeed(player)
+			Economy.refresh(player)
+		else
+			Notify.player(player, "Coming soon!", Notify.INFO)
+		end
+		return
+	end
+	MarketplaceService:PromptGamePassPurchase(player, pass.id)
+end
+
+---------------------------------------------------------------------------
+-- Player setup
+---------------------------------------------------------------------------
+
+function ShopService.onPlayerReady(player)
+	local ok, policy = pcall(function()
+		return PolicyService:GetPolicyInfoForPlayerAsync(player)
+	end)
+	-- If the check fails, be safe and treat paid random items as restricted.
+	player:SetAttribute("RandomRestricted", if ok and policy then policy.ArePaidRandomItemsRestricted == true else true)
+
+	for key, pass in Config.Passes do
+		if pass.id ~= 0 then
+			local owns = false
+			local success, result = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.id)
+			end)
+			if success then
+				owns = result
+			end
+			setPass(player, key, owns)
+		end
+	end
+end
+
+function ShopService.start()
+	MarketplaceService.ProcessReceipt = function(info)
+		local player = Players:GetPlayerByUserId(info.PlayerId)
+		local data = player and DataService.get(player)
+		if not data then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		if table.find(data.receipts, info.PurchaseId) then
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+		local key = productKeyById[info.ProductId]
+		if not key then
+			warn("[ShopService] Unknown product id", info.ProductId)
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		local ok, err = pcall(grantProduct, player, data, key)
+		if not ok then
+			warn("[ShopService] Grant failed:", err)
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		table.insert(data.receipts, info.PurchaseId)
+		if DataService.isSaving(player) and not DataService.save(player) then
+			-- Recorded in memory, so it won't be granted twice this session;
+			-- Roblox will retry and we'll confirm once a save succeeds.
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+		local key = passKeyById[passId]
+		if purchased and key then
+			setPass(player, key, true)
+			CarryService.applySpeed(player)
+			Economy.refresh(player)
+			Notify.player(player, "Thanks for buying " .. Config.Passes[key].display .. "! 💖", Notify.GOLD)
+		end
+	end)
+end
+
+return ShopService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="16">
+        <Properties>
+          <string name="Name">StarService</string>
+          <string name="Source"><![CDATA[-- Falling stars: landing rings, catching, Meteor Showers, Wishing Stars
+-- and the tutorial stars for new players.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Util = require(Shared.Util)
+
+local CarryService = require(script.Parent.CarryService)
+local DataService = require(script.Parent.DataService)
+local Economy = require(script.Parent.Economy)
+local Notify = require(script.Parent.Notify)
+local StarlingVisual = require(script.Parent.StarlingVisual)
+
+local StarService = {}
+
+local KIND_COLORS = {
+	normal = Color3.fromRGB(255, 245, 200),
+	shower = Color3.fromRGB(120, 190, 255),
+	wish = Color3.fromRGB(255, 200, 60),
+	tutorial = Color3.fromRGB(150, 255, 170),
+}
+
+local rng = Random.new()
+local starsFolder
+local groundStars = {} -- [Model or Part] = { options, landedAt }
+local groundCount = 0
+local showerUntil = 0
+local tutorialState = {} -- [Player] = "waitingFirst" | "waitingRare"
+
+local function rootOf(player)
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart")
+end
+
+local function groundY(x, z)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local exclude = { starsFolder }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(exclude, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = exclude
+	local result = Workspace:Raycast(Vector3.new(x, 300, z), Vector3.new(0, -400, 0), params)
+	return if result then result.Position.Y else 0
+end
+
+local function randomFieldPoint()
+	local angle = rng:NextNumber() * math.pi * 2
+	local minR, maxR = Config.Stars.FieldMinRadius, Config.Stars.FieldMaxRadius
+	-- sqrt keeps stars evenly spread over the ring's area
+	local radius = math.sqrt(rng:NextNumber() * (maxR ^ 2 - minR ^ 2) + minR ^ 2)
+	local x, z = math.cos(angle) * radius, math.sin(angle) * radius
+	return Vector3.new(x, groundY(x, z), z)
+end
+
+local function pointNear(position, minDistance, maxDistance)
+	local angle = rng:NextNumber() * math.pi * 2
+	local distance = rng:NextNumber(minDistance, maxDistance)
+	local x = position.X + math.cos(angle) * distance
+	local z = position.Z + math.sin(angle) * distance
+	return Vector3.new(x, groundY(x, z), z)
+end
+
+local function makeStarPart(color, size)
+	local star = Instance.new("Part")
+	star.Name = "FallingStar"
+	star.Shape = Enum.PartType.Ball
+	star.Size = Vector3.new(size, size, size)
+	star.Material = Enum.Material.Neon
+	star.Color = color
+	star.Anchored = true
+	star.CanCollide = false
+	star.CanQuery = false
+	star.CanTouch = false
+
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 14
+	light.Brightness = 2
+	light.Parent = star
+
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, size / 2, 0)
+	a0.Parent = star
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, -size / 2, 0)
+	a1.Parent = star
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Lifetime = 0.6
+	trail.Color = ColorSequence.new(color)
+	trail.LightEmission = 1
+	trail.Transparency = NumberSequence.new(0, 1)
+	trail.Parent = star
+
+	return star
+end
+
+local function makeRing(position, color)
+	local ring = Instance.new("Part")
+	ring.Name = "LandingRing"
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Size = Vector3.new(0.2, 9, 9)
+	ring.CFrame = CFrame.new(position + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Material = Enum.Material.Neon
+	ring.Color = color
+	ring.Transparency = 0.35
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.Parent = starsFolder
+	TweenService:Create(
+		ring,
+		TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+		{ Transparency = 0.75 }
+	):Play()
+	return ring
+end
+
+local function addLabel(part, text, color)
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(180, 50)
+	gui.StudsOffset = Vector3.new(0, 4, 0)
+	gui.AlwaysOnTop = true
+	gui.MaxDistance = 200
+	local textLabel = Instance.new("TextLabel")
+	textLabel.Size = UDim2.fromScale(1, 1)
+	textLabel.BackgroundTransparency = 1
+	textLabel.Font = Enum.Font.FredokaOne
+	textLabel.TextScaled = true
+	textLabel.TextColor3 = color
+	textLabel.TextStrokeTransparency = 0
+	textLabel.Text = text
+	textLabel.Parent = gui
+	gui.Parent = part
+end
+
+local function land(object, options)
+	groundStars[object] = { options = options, landedAt = os.clock() }
+	groundCount += 1
+end
+
+local function removeGroundStar(object)
+	if groundStars[object] then
+		groundStars[object] = nil
+		groundCount -= 1
+	end
+	object:Destroy()
+end
+
+--[[
+	Drops a star from the sky.
+	options:
+	  kind: "normal" | "shower" | "wish" | "tutorial"
+	  luck: extra luck multiplier (Meteor Shower)
+	  minRarity: guaranteed minimum rarity index
+	  reservedFor: Player who gets first dibs for Config.Stars.ReservedSeconds
+	  label: floating text
+]]
+function StarService.dropStar(position, options)
+	options = options or {}
+	local kind = options.kind or "normal"
+	local color = KIND_COLORS[kind] or KIND_COLORS.normal
+	local ring = makeRing(position, color)
+
+	local size = if kind == "normal" then 2.5 else 3.5
+	local star = makeStarPart(color, size)
+	local target = position + Vector3.new(0, size / 2 + 0.2, 0)
+	star.Position = target + Vector3.new(rng:NextNumber(-40, 40), Config.Stars.FallHeight, rng:NextNumber(-40, 40))
+	star.Parent = starsFolder
+	if options.label then
+		addLabel(ring, options.label, color)
+	end
+
+	local tween = TweenService:Create(star, TweenInfo.new(Config.Stars.WarnTime, Enum.EasingStyle.Linear), { Position = target })
+	tween:Play()
+	tween.Completed:Connect(function()
+		ring:Destroy()
+		if not star.Parent then
+			return
+		end
+		if options.label then
+			addLabel(star, options.label, color)
+		end
+		land(star, options)
+	end)
+end
+
+-- A star dropped by a tackled carrier: lands instantly and keeps its Starling.
+local function dropCarried(position, starling)
+	local model = StarlingVisual.make(starling, true)
+	local _, size = model:GetBoundingBox()
+	local y = groundY(position.X, position.Z)
+	model:PivotTo(CFrame.new(position.X, y + size.Y / 2 + 0.2, position.Z))
+	model.Parent = starsFolder
+	land(model, { kind = "dropped", starling = starling })
+end
+
+local function catchRadius(player, data)
+	local radius = Config.Stars.BaseCatchRadius + data.upgrades.Radius * Config.Stars.CatchRadiusPerLevel
+	if Economy.hasPass(player, "StarMagnet") then
+		radius *= Config.Stars.MagnetMultiplier
+	end
+	return radius
+end
+
+local function tryCatch(object, info, player, data)
+	local options = info.options
+	local starling = options.starling
+	if not starling then
+		local luck = Economy.luck(player, data, options.luck)
+		starling = Util.rollStarling(rng, { luck = luck, minRarity = options.minRarity })
+	end
+	if not CarryService.pickUp(player, "star", starling) then
+		return false
+	end
+	removeGroundStar(object)
+
+	local rarity = Config.Rarities[starling.rarity]
+	Notify.effect(player, "Catch", { title = Util.starlingTitle(starling), rarity = rarity.name, index = starling.rarity })
+	Notify.player(player, "Caught a " .. rarity.name .. " " .. Util.starlingTitle(starling) .. "! Bring it home!", rarity.color)
+	if starling.rarity >= Config.AnnounceFromRarity or starling.mutation == "Void" then
+		Notify.allExcept(player, player.DisplayName .. " caught a " .. rarity.name .. " " .. Util.starlingTitle(starling) .. "!", rarity.color)
+	end
+	return true
+end
+
+local function catchLoop()
+	local now = os.clock()
+	for object, info in groundStars do
+		if not object.Parent then
+			groundStars[object] = nil
+			groundCount -= 1
+			continue
+		end
+		if now - info.landedAt > Config.Stars.GroundLifetime then
+			removeGroundStar(object)
+			continue
+		end
+		local position = object:GetPivot().Position
+		local reserved = info.options.reservedFor
+		if reserved and (not reserved.Parent or now - info.landedAt > Config.Stars.ReservedSeconds) then
+			reserved = nil
+		end
+
+		for _, player in Players:GetPlayers() do
+			if reserved and player ~= reserved then
+				continue
+			end
+			local data = DataService.get(player)
+			local root = rootOf(player)
+			if data and root and not CarryService.isCarrying(player) then
+				local flat = Vector3.new(root.Position.X - position.X, 0, root.Position.Z - position.Z)
+				if flat.Magnitude <= catchRadius(player, data) and math.abs(root.Position.Y - position.Y) < 12 then
+					if tryCatch(object, info, player, data) then
+						break
+					end
+				end
+			end
+		end
+	end
+end
+
+function StarService.startShower(byName)
+	local now = os.time()
+	showerUntil = math.max(showerUntil, now) + Config.Shower.Duration
+	Workspace:SetAttribute("ShowerUntil", showerUntil)
+	Notify.effect(nil, "Shower", { by = byName, untilTime = showerUntil })
+	if byName then
+		Notify.all("☄️ " .. byName .. " summoned a METEOR SHOWER! Luck x" .. Config.Shower.Luck .. "!", Notify.GOLD)
+	else
+		Notify.all("☄️ METEOR SHOWER! Luck x" .. Config.Shower.Luck .. " for " .. Config.Shower.Duration .. "s!", Notify.GOLD)
+	end
+end
+
+local function nextWishTime(now)
+	local every = Config.WishingStar.Every
+	return (now // every + 1) * every
+end
+
+function StarService.onPlayerReady(player, data)
+	if data.tutorialDone then
+		return
+	end
+	tutorialState[player] = "waitingFirst"
+	task.delay(Config.Tutorial.FirstStarDelay, function()
+		local root = rootOf(player)
+		if not root or not player.Parent then
+			return
+		end
+		StarService.dropStar(pointNear(root.Position, 8, 12), {
+			kind = "tutorial",
+			reservedFor = player,
+			label = "CATCH IT!",
+		})
+		Notify.player(player, "A star is falling right next to you — run under it!", Notify.GOLD)
+	end)
+end
+
+-- Called after any delivery; moves the tutorial along.
+function StarService.onDelivered(player)
+	local data = DataService.get(player)
+	local state = tutorialState[player]
+	if not data or not state then
+		return
+	end
+	if state == "waitingFirst" then
+		tutorialState[player] = "waitingRare"
+		Notify.player(player, "Nice! Your Starling earns Stardust every second. Spend it in the Shop!", Notify.GOLD)
+		task.delay(Config.Tutorial.RareStarDelay, function()
+			local root = rootOf(player)
+			if not root or not player.Parent or tutorialState[player] ~= "waitingRare" then
+				return
+			end
+			StarService.dropStar(pointNear(root.Position, 10, 16), {
+				kind = "wish",
+				minRarity = 3,
+				reservedFor = player,
+				label = "RARE STAR!",
+			})
+			Notify.player(player, "✨ A guaranteed RARE star is falling near you! ✨", Notify.GOLD)
+		end)
+	elseif state == "waitingRare" then
+		tutorialState[player] = nil
+		data.tutorialDone = true
+		Notify.player(player, "Tip: 3 of the same Starling can be FUSED into a better one!", Notify.INFO)
+	end
+end
+
+function StarService.onLeave(player)
+	tutorialState[player] = nil
+end
+
+function StarService.start()
+	starsFolder = Instance.new("Folder")
+	starsFolder.Name = "Stars"
+	starsFolder.Parent = Workspace
+
+	CarryService.onDropStar = dropCarried
+
+	local nextShower = os.time() + Config.Shower.Every
+	local nextWish = nextWishTime(os.time())
+	Workspace:SetAttribute("NextShowerAt", nextShower)
+	Workspace:SetAttribute("NextWishAt", nextWish)
+
+	-- Spawning
+	task.spawn(function()
+		while true do
+			local now = os.time()
+			local showering = now < showerUntil
+			local players = #Players:GetPlayers()
+			local interval = if showering
+				then Config.Shower.SpawnInterval
+				else math.max(Config.Stars.MinSpawnInterval, Config.Stars.SpawnInterval - 0.2 * players)
+			task.wait(interval)
+
+			if players > 0 and (showering or groundCount < Config.Stars.MaxGroundStars) then
+				if showering then
+					StarService.dropStar(randomFieldPoint(), { kind = "shower", luck = Config.Shower.Luck })
+				else
+					StarService.dropStar(randomFieldPoint(), { kind = "normal" })
+				end
+			end
+
+			if now >= nextShower then
+				nextShower = now + Config.Shower.Every
+				Workspace:SetAttribute("NextShowerAt", nextShower)
+				StarService.startShower(nil)
+			end
+
+			if now >= nextWish then
+				nextWish = nextWishTime(now)
+				Workspace:SetAttribute("NextWishAt", nextWish)
+				Notify.all("🌟 WISHING STARS are falling for everyone! Guaranteed Rare or better!", Notify.GOLD)
+				for _, player in Players:GetPlayers() do
+					local root = rootOf(player)
+					if root then
+						StarService.dropStar(pointNear(root.Position, 8, 14), {
+							kind = "wish",
+							minRarity = Config.WishingStar.MinRarity,
+							reservedFor = player,
+							label = "YOUR WISH",
+						})
+					end
+				end
+			end
+		end
+	end)
+
+	-- Catching
+	task.spawn(function()
+		while true do
+			task.wait(0.15)
+			catchLoop()
+		end
+	end)
+end
+
+return StarService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="17">
+        <Properties>
+          <string name="Name">StarlingVisual</string>
+          <string name="Source"><![CDATA[-- Builds the 3D look of a Starling. Uses ReplicatedStorage.StarlingModels[species]
+-- when it exists, otherwise a glowing placeholder creature.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Util = require(Shared.Util)
+
+local StarlingVisual = {}
+
+local MUTATION_COLORS = {
+	Golden = Color3.fromRGB(255, 210, 40),
+	Void = Color3.fromRGB(25, 0, 45),
+}
+
+local function placeholder(color)
+	local model = Instance.new("Model")
+
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Shape = Enum.PartType.Ball
+	body.Size = Vector3.new(2.6, 2.6, 2.6)
+	body.Material = Enum.Material.Neon
+	body.Color = color
+	body.Parent = model
+	model.PrimaryPart = body
+
+	for _, side in { -1, 1 } do
+		local eye = Instance.new("Part")
+		eye.Name = "Eye"
+		eye.Shape = Enum.PartType.Ball
+		eye.Size = Vector3.new(0.5, 0.5, 0.5)
+		eye.Color = Color3.fromRGB(15, 15, 25)
+		eye.Material = Enum.Material.SmoothPlastic
+		eye.CFrame = body.CFrame * CFrame.new(side * 0.5, 0.35, -1.1)
+		eye.Parent = model
+	end
+
+	return model
+end
+
+-- Returns an anchored, non-colliding Model. `withLabel` adds the floating name tag.
+function StarlingVisual.make(starling, withLabel)
+	local rarity = Config.Rarities[starling.rarity]
+	local folder = ReplicatedStorage:FindFirstChild("StarlingModels")
+	local custom = folder and folder:FindFirstChild(starling.species)
+
+	local model
+	if custom and custom:IsA("Model") and custom.PrimaryPart then
+		model = custom:Clone()
+	else
+		model = placeholder(rarity.color)
+	end
+	model.Name = "Starling"
+
+	local body = model.PrimaryPart
+	if starling.mutation == "Golden" or starling.mutation == "Void" then
+		body.Color = MUTATION_COLORS[starling.mutation]
+	elseif starling.mutation == "Rainbow" then
+		CollectionService:AddTag(body, "RainbowStarling")
+	end
+
+	if starling.rarity >= 4 or starling.mutation == "Void" then
+		local light = Instance.new("PointLight")
+		light.Color = if starling.mutation == "Void" then Color3.fromRGB(170, 60, 255) else rarity.color
+		light.Range = 10
+		light.Brightness = 1.5
+		light.Parent = body
+	end
+
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.Anchored = true
+			descendant.CanCollide = false
+			descendant.CanQuery = false
+			descendant.CanTouch = false
+		end
+	end
+
+	local size = Util.findByName(Config.Sizes, starling.size)
+	if size and size.scale ~= 1 then
+		model:ScaleTo(size.scale)
+	end
+
+	if withLabel then
+		local gui = Instance.new("BillboardGui")
+		gui.Name = "Tag"
+		gui.Size = UDim2.fromOffset(170, 52)
+		gui.StudsOffset = Vector3.new(0, 2.6 * (size and size.scale or 1), 0)
+		gui.MaxDistance = 70
+		gui.Parent = body
+
+		local title = Instance.new("TextLabel")
+		title.Size = UDim2.fromScale(1, 0.55)
+		title.BackgroundTransparency = 1
+		title.Font = Enum.Font.FredokaOne
+		title.TextScaled = true
+		title.TextColor3 = rarity.color
+		title.TextStrokeTransparency = 0.2
+		title.Text = Util.starlingTitle(starling)
+		title.Parent = gui
+
+		local info = Instance.new("TextLabel")
+		info.Size = UDim2.fromScale(1, 0.45)
+		info.Position = UDim2.fromScale(0, 0.55)
+		info.BackgroundTransparency = 1
+		info.Font = Enum.Font.GothamBold
+		info.TextScaled = true
+		info.TextColor3 = Color3.new(1, 1, 1)
+		info.TextStrokeTransparency = 0.3
+		info.Text = rarity.name .. "  •  " .. Util.format(Util.starlingIncome(starling)) .. "/s"
+		info.Parent = gui
+	end
+
+	return model
+end
+
+-- Attaches a model to a moving part (for carrying). Unanchors it and makes it weightless.
+function StarlingVisual.weldTo(model, target, offset)
+	model:PivotTo(target.CFrame * offset)
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.Anchored = false
+			descendant.Massless = true
+			if descendant ~= model.PrimaryPart then
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0 = model.PrimaryPart
+				weld.Part1 = descendant
+				weld.Parent = descendant
+			end
+		end
+	end
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = target
+	weld.Part1 = model.PrimaryPart
+	weld.Parent = model.PrimaryPart
+end
+
+return StarlingVisual
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="18">
+        <Properties>
+          <string name="Name">StealService</string>
+          <string name="Source"><![CDATA[-- Stealing from other bases, base shields and new-player protection.
+
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Util = require(Shared.Util)
+
+local BaseService = require(script.Parent.BaseService)
+local CarryService = require(script.Parent.CarryService)
+local DataService = require(script.Parent.DataService)
+local Economy = require(script.Parent.Economy)
+local Notify = require(script.Parent.Notify)
+
+local StealService = {}
+
+local function isShielded(base)
+	return (base:GetAttribute("ShieldUntil") or 0) > os.time()
+end
+
+local function isProtected(player)
+	return (player:GetAttribute("ProtectedUntil") or 0) > os.time()
+end
+
+local function shieldDuration(data)
+	return Config.Shield.BaseDuration + data.upgrades.Shield * Config.Shield.PerLevel
+end
+
+-- Turns the dome off once the shield runs out (checks again if it was extended).
+local function watchShield(player, base)
+	task.spawn(function()
+		while base.Parent and BaseService.getBase(player) == base do
+			local remaining = (base:GetAttribute("ShieldUntil") or 0) - os.time()
+			if remaining <= 0 then
+				break
+			end
+			task.wait(math.min(remaining, 5))
+		end
+		if BaseService.getBase(player) == base then
+			BaseService.setShieldVisible(base, false)
+		end
+	end)
+end
+
+function StealService.activateShield(player)
+	local data = DataService.get(player)
+	local base = BaseService.getBase(player)
+	if not data or not base then
+		return
+	end
+	local now = os.time()
+	local readyAt = player:GetAttribute("ShieldReadyAt") or 0
+	if isShielded(base) then
+		Notify.player(player, "Your shield is already up!", Notify.INFO)
+		return
+	end
+	if now < readyAt then
+		Notify.player(player, "Shield recharging: " .. Util.formatTime(readyAt - now), Notify.BAD)
+		return
+	end
+	local untilTime = now + shieldDuration(data)
+	base:SetAttribute("ShieldUntil", untilTime)
+	player:SetAttribute("ShieldUntil", untilTime)
+	player:SetAttribute("ShieldReadyAt", untilTime + Config.Shield.Cooldown)
+	BaseService.setShieldVisible(base, true)
+	Notify.player(player, "🛡️ Shield up for " .. shieldDuration(data) .. "s!", Notify.GOOD)
+	watchShield(player, base)
+end
+
+-- Used by the Shield +5 min product. Doesn't touch the free shield's cooldown.
+function StealService.extendShield(player, seconds)
+	local base = BaseService.getBase(player)
+	if not base then
+		return
+	end
+	local untilTime = math.max(base:GetAttribute("ShieldUntil") or 0, os.time()) + seconds
+	base:SetAttribute("ShieldUntil", untilTime)
+	player:SetAttribute("ShieldUntil", untilTime)
+	BaseService.setShieldVisible(base, true)
+	watchShield(player, base)
+end
+
+function StealService.onPlayerReady(player, data)
+	local remaining = Config.Protection.NewPlayerSeconds - data.playSeconds
+	if remaining > 0 then
+		player:SetAttribute("ProtectedUntil", os.time() + remaining)
+	end
+end
+
+local function trySteal(thief, prompt)
+	local starlingId = prompt:GetAttribute("StarlingId")
+	local victimId = prompt:GetAttribute("OwnerId")
+	local base = prompt.Parent and prompt.Parent.Parent and prompt.Parent.Parent.Parent
+	if not starlingId or not victimId or not base or thief.UserId == victimId then
+		return
+	end
+	local victim = BaseService.ownerOf(base)
+	if not victim or victim.UserId ~= victimId then
+		return
+	end
+	local thiefData, victimData = DataService.get(thief), DataService.get(victim)
+	if not thiefData or not victimData then
+		return
+	end
+
+	if CarryService.isCarrying(thief) then
+		Notify.player(thief, "Your hands are full!", Notify.BAD)
+		return
+	end
+	if isShielded(base) then
+		Notify.player(thief, "🛡️ Their shield is up!", Notify.BAD)
+		return
+	end
+	if isProtected(victim) then
+		Notify.player(thief, victim.DisplayName .. " is new here — they're protected for now.", Notify.BAD)
+		return
+	end
+	local thiefIncome = Economy.incomePerSecond(thief, thiefData)
+	local victimIncome = Economy.incomePerSecond(victim, victimData)
+	if victimIncome < thiefIncome * Config.Protection.MinVictimIncomeRatio then
+		Notify.player(thief, "Pick on someone your own size! Their base is too small.", Notify.BAD)
+		return
+	end
+
+	local starling = Economy.findStarling(victimData, starlingId)
+	if not starling or Economy.lockedIds[starlingId] then
+		return
+	end
+
+	-- Stealing ends your own new-player protection.
+	thief:SetAttribute("ProtectedUntil", nil)
+	Economy.lockedIds[starlingId] = true
+	if not CarryService.pickUp(thief, "stolen", starling, victim) then
+		Economy.lockedIds[starlingId] = nil
+		return
+	end
+	Economy.refresh(victim)
+	Notify.player(victim, "⚠️ " .. thief.DisplayName .. " is stealing your " .. starling.species .. "! Tackle them (F)!", Notify.BAD)
+	Notify.effect(victim, "Stolen", { thief = thief.DisplayName })
+	Notify.player(thief, "Run home before they catch you! 🏃", Notify.GOLD)
+end
+
+function StealService.start()
+	ProximityPromptService.PromptTriggered:Connect(function(prompt, player)
+		if prompt:GetAttribute("StealPrompt") then
+			trySteal(player, prompt)
+		end
+	end)
+end
+
+return StealService
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="19">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="20">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="21">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="LocalScript" referent="22">
+          <Properties>
+            <string name="Name">Main</string>
+            <string name="Source"><![CDATA[-- Everything the player sees on screen: Stardust counter, timers, Shop,
+-- Starlings (fusing + constellations), Odds, toasts and the Shield/Tackle buttons.
+
+local CollectionService = game:GetService("CollectionService")
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Util = require(Shared.Util)
+local Remotes = require(Shared.Remotes)
+
+local player = Players.LocalPlayer
+local snapshot = nil
+local openPanel = nil -- "Shop" | "Starlings" | "Odds" | nil
+
+local FONT = Enum.Font.FredokaOne
+local FONT_BODY = Enum.Font.GothamBold
+local DARK = Color3.fromRGB(20, 20, 40)
+local PANEL = Color3.fromRGB(32, 32, 62)
+local ACCENT = Color3.fromRGB(255, 205, 70)
+local GREEN = Color3.fromRGB(70, 200, 110)
+local GREY = Color3.fromRGB(90, 90, 115)
+local ROBUX = Color3.fromRGB(0, 170, 90)
+
+local function now()
+	return Workspace:GetServerTimeNow()
+end
+
+local function make(className, props, children)
+	local instance = Instance.new(className)
+	for key, value in props do
+		if key ~= "Parent" then
+			instance[key] = value
+		end
+	end
+	for _, child in children or {} do
+		child.Parent = instance
+	end
+	instance.Parent = props.Parent
+	return instance
+end
+
+local function corner(radius)
+	return make("UICorner", { CornerRadius = UDim.new(0, radius or 10) })
+end
+
+local function stroke(color, thickness)
+	return make("UIStroke", { Color = color or Color3.new(0, 0, 0), Thickness = thickness or 2 })
+end
+
+local function text(props)
+	props.BackgroundTransparency = props.BackgroundTransparency or 1
+	props.Font = props.Font or FONT
+	props.TextColor3 = props.TextColor3 or Color3.new(1, 1, 1)
+	props.TextScaled = if props.TextScaled == nil then true else props.TextScaled
+	return make("TextLabel", props, { make("UIStroke", { Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }) })
+end
+
+local function button(props, onClick)
+	props.Font = props.Font or FONT
+	props.TextColor3 = props.TextColor3 or Color3.new(1, 1, 1)
+	props.TextScaled = true
+	props.AutoButtonColor = true
+	local b = make("TextButton", props, { corner(10), stroke(Color3.new(0, 0, 0), 2) })
+	b.Activated:Connect(onClick)
+	return b
+end
+
+---------------------------------------------------------------------------
+-- Screen layout
+---------------------------------------------------------------------------
+
+local gui = make("ScreenGui", {
+	Name = "CatchAStarUI",
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	Parent = player:WaitForChild("PlayerGui"),
+})
+local uiScale = make("UIScale", { Parent = gui })
+local function updateScale()
+	local camera = Workspace.CurrentCamera
+	local width = camera and camera.ViewportSize.X or 1200
+	uiScale.Scale = math.clamp(width / 1300, 0.6, 1)
+end
+updateScale()
+if Workspace.CurrentCamera then
+	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+end
+
+-- HUD (top center)
+local hud = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 8),
+	Size = UDim2.fromOffset(360, 96),
+	BackgroundColor3 = DARK,
+	BackgroundTransparency = 0.25,
+	Parent = gui,
+}, { corner(14), stroke(ACCENT, 2) })
+local stardustLabel = text({ Size = UDim2.new(1, -16, 0, 40), Position = UDim2.fromOffset(8, 4), TextColor3 = ACCENT, Text = "✨ 0", Parent = hud })
+local incomeLabel = text({ Size = UDim2.new(1, -16, 0, 22), Position = UDim2.fromOffset(8, 44), Font = FONT_BODY, Text = "+0/s", Parent = hud })
+local statusLabel = text({
+	Size = UDim2.new(1, -16, 0, 22),
+	Position = UDim2.fromOffset(8, 68),
+	Font = FONT_BODY,
+	TextColor3 = Color3.fromRGB(180, 200, 255),
+	Text = "",
+	Parent = hud,
+})
+
+-- Event timers (top right)
+local timers = make("Frame", {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -10, 0, 60),
+	Size = UDim2.fromOffset(230, 120),
+	BackgroundTransparency = 1,
+	Parent = gui,
+}, { make("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Right }) })
+local function timerLabel()
+	return text({ Size = UDim2.fromOffset(230, 24), Font = FONT_BODY, TextXAlignment = Enum.TextXAlignment.Right, Text = "", Parent = timers })
+end
+local showerTimer = timerLabel()
+local wishTimer = timerLabel()
+local serverLuckTimer = timerLabel()
+local protectionTimer = timerLabel()
+
+-- Toasts (below HUD)
+local toasts = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 112),
+	Size = UDim2.fromOffset(560, 200),
+	BackgroundTransparency = 1,
+	Parent = gui,
+}, { make("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
+
+local function toast(message, color)
+	local label = text({
+		Size = UDim2.fromOffset(560, 28),
+		Font = FONT_BODY,
+		TextColor3 = color or Color3.new(1, 1, 1),
+		Text = message,
+		Parent = toasts,
+	})
+	local children = toasts:GetChildren()
+	local labels = {}
+	for _, child in children do
+		if child:IsA("TextLabel") then
+			table.insert(labels, child)
+		end
+	end
+	if #labels > 5 then
+		labels[1]:Destroy()
+	end
+	task.delay(4, function()
+		if label.Parent then
+			TweenService:Create(label, TweenInfo.new(0.5), { TextTransparency = 1 }):Play()
+			task.wait(0.5)
+			label:Destroy()
+		end
+	end)
+end
+
+-- Big banner (center)
+local banner = text({
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.32),
+	Size = UDim2.fromOffset(700, 80),
+	Text = "",
+	TextTransparency = 1,
+	Parent = gui,
+})
+local bannerToken = 0
+local function showBanner(message, color, duration)
+	bannerToken += 1
+	local token = bannerToken
+	banner.Text = message
+	banner.TextColor3 = color or ACCENT
+	banner.TextTransparency = 0
+	banner.Size = UDim2.fromOffset(500, 56)
+	TweenService:Create(banner, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(700, 80) }):Play()
+	task.delay(duration or 2.5, function()
+		if token == bannerToken then
+			TweenService:Create(banner, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
+		end
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Panels
+---------------------------------------------------------------------------
+
+local panel = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.55),
+	Size = UDim2.fromOffset(560, 470),
+	BackgroundColor3 = PANEL,
+	Visible = false,
+	Parent = gui,
+}, { corner(16), stroke(ACCENT, 3) })
+local panelTitle = text({ Size = UDim2.new(1, -70, 0, 44), Position = UDim2.fromOffset(16, 8), TextXAlignment = Enum.TextXAlignment.Left, Text = "", Parent = panel })
+local list = make("ScrollingFrame", {
+	Position = UDim2.fromOffset(12, 60),
+	Size = UDim2.new(1, -24, 1, -72),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 8,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	Parent = panel,
+}, { make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+
+local renderPanel -- forward declaration
+
+local function closePanel()
+	openPanel = nil
+	panel.Visible = false
+end
+
+button({
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -10, 0, 10),
+	Size = UDim2.fromOffset(42, 42),
+	BackgroundColor3 = Color3.fromRGB(210, 70, 70),
+	Text = "X",
+	Parent = panel,
+}, closePanel)
+
+local order = 0
+local function nextOrder()
+	order += 1
+	return order
+end
+
+local function clearList()
+	for _, child in list:GetChildren() do
+		if not child:IsA("UIListLayout") then
+			child:Destroy()
+		end
+	end
+	order = 0
+end
+
+local function header(message)
+	text({ Size = UDim2.new(1, -10, 0, 30), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = ACCENT, Text = message, LayoutOrder = nextOrder(), Parent = list })
+end
+
+local function note(message, color)
+	text({
+		Size = UDim2.new(1, -10, 0, 22),
+		Font = FONT_BODY,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = color or Color3.fromRGB(200, 200, 230),
+		Text = message,
+		LayoutOrder = nextOrder(),
+		Parent = list,
+	})
+end
+
+-- A row with a title, a subtitle and an optional button on the right.
+local function row(title, subtitle, titleColor, buttonText, buttonColor, onClick)
+	local frame = make("Frame", {
+		Size = UDim2.new(1, -10, 0, 54),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.2,
+		LayoutOrder = nextOrder(),
+		Parent = list,
+	}, { corner(10) })
+	text({ Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -170, 0, 26), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = titleColor or Color3.new(1, 1, 1), Text = title, Parent = frame })
+	text({
+		Position = UDim2.fromOffset(10, 30),
+		Size = UDim2.new(1, -170, 0, 20),
+		Font = FONT_BODY,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(190, 190, 220),
+		Text = subtitle or "",
+		Parent = frame,
+	})
+	if buttonText then
+		button({
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.fromOffset(145, 40),
+			BackgroundColor3 = buttonColor or GREEN,
+			Text = buttonText,
+			Parent = frame,
+		}, onClick or function() end)
+	end
+	return frame
+end
+
+local function act(action, arg)
+	Remotes.Action:FireServer(action, arg)
+end
+
+local function isRestricted()
+	return player:GetAttribute("RandomRestricted") ~= false
+end
+
+local function renderShop()
+	panelTitle.Text = "🛒 Shop"
+	local stardust = player:GetAttribute("Stardust") or 0
+
+	header("Upgrades (Stardust)")
+	for _, name in Config.UpgradeOrder do
+		local upgrade = Config.Upgrades[name]
+		local level = snapshot.upgrades[name] or 0
+		if level >= upgrade.max then
+			row(upgrade.display .. "  (MAX)", upgrade.desc, nil, "MAX", GREY)
+		else
+			local cost = Util.upgradeCost(name, level)
+			row(
+				upgrade.display .. "  Lv " .. level .. "/" .. upgrade.max,
+				upgrade.desc,
+				nil,
+				"✨ " .. Util.format(cost),
+				if stardust >= cost then GREEN else GREY,
+				function()
+					act("BuyUpgrade", name)
+				end
+			)
+		end
+	end
+
+	header("Items (Robux)")
+	for _, key in Config.ProductOrder do
+		local product = Config.Products[key]
+		local hidden = (product.random and isRestricted()) or (key == "StarterPack" and snapshot.starterBought)
+		if not hidden then
+			local subtitle = product.desc .. if product.random then "  (odds: Odds tab)" else ""
+			row(product.display, subtitle, if key == "StarterPack" then ACCENT else nil, "R$ " .. product.price, ROBUX, function()
+				act("BuyProduct", key)
+			end)
+		end
+	end
+
+	header("Game Passes (Robux)")
+	for _, key in Config.PassOrder do
+		local pass = Config.Passes[key]
+		if snapshot.passes[key] then
+			row(pass.display .. "  ✓", pass.desc, GREEN, "Owned", GREY)
+		else
+			row(pass.display, pass.desc, nil, "R$ " .. pass.price, ROBUX, function()
+				act("BuyPass", key)
+			end)
+		end
+	end
+end
+
+local function renderStarlings()
+	local owned = snapshot.starlings
+	panelTitle.Text = "⭐ Starlings  " .. #owned .. "/" .. snapshot.maxOwned
+
+	header("Constellations")
+	for _, constellation in Config.Constellations do
+		local found = 0
+		for _, species in constellation.species do
+			if snapshot.discovered[species] then
+				found += 1
+			end
+		end
+		local bonus = {}
+		if constellation.stardustBonus > 0 then
+			table.insert(bonus, "+" .. math.floor(constellation.stardustBonus * 100) .. "% Stardust")
+		end
+		if constellation.luckBonus > 0 then
+			table.insert(bonus, "+" .. math.floor(constellation.luckBonus * 100) .. "% Luck")
+		end
+		local done = snapshot.constellations[constellation.name]
+		local missing = {}
+		for _, species in constellation.species do
+			table.insert(missing, if snapshot.discovered[species] then species else "???")
+		end
+		row(
+			(if done then "🌌 " else "") .. constellation.name .. "  " .. found .. "/" .. #constellation.species,
+			table.concat(bonus, ", ") .. "  •  " .. table.concat(missing, ", "),
+			if done then ACCENT else nil
+		)
+	end
+
+	header("Your Starlings  (best " .. snapshot.pedestals .. " earn on pedestals)")
+	if #owned == 0 then
+		note("Catch falling stars and bring them home!")
+	end
+
+	-- Group identical species + rarity for fusing.
+	local groups, keys = {}, {}
+	for _, starling in owned do
+		local key = starling.rarity .. "|" .. starling.species
+		if not groups[key] then
+			groups[key] = { species = starling.species, rarity = starling.rarity, items = {}, fusable = 0, earning = 0, best = 0 }
+			table.insert(keys, key)
+		end
+		local group = groups[key]
+		table.insert(group.items, starling)
+		if not snapshot.lockedIds[starling.id] then
+			group.fusable += 1
+		end
+		if snapshot.placedIds[starling.id] then
+			group.earning += 1
+		end
+		group.best = math.max(group.best, Util.starlingIncome(starling))
+	end
+	table.sort(keys, function(a, b)
+		local ga, gb = groups[a], groups[b]
+		if ga.rarity ~= gb.rarity then
+			return ga.rarity > gb.rarity
+		end
+		return ga.species < gb.species
+	end)
+
+	for _, key in keys do
+		local group = groups[key]
+		local rarity = Config.Rarities[group.rarity]
+		local extras = {}
+		for _, starling in group.items do
+			if starling.mutation ~= "None" or starling.size ~= "Normal" then
+				table.insert(extras, Util.starlingTitle(starling))
+			end
+		end
+		local subtitle = rarity.name .. "  •  best " .. Util.format(group.best) .. "/s  •  " .. group.earning .. " earning"
+		if #extras > 0 then
+			subtitle ..= "  •  " .. table.concat(extras, ", ", 1, math.min(#extras, 3))
+		end
+		local canFuse = group.fusable >= Config.FuseCount and group.rarity < #Config.Rarities
+		local nextRarity = Config.Rarities[group.rarity + 1]
+		row(
+			group.species .. "  x" .. #group.items,
+			subtitle,
+			rarity.color,
+			if canFuse then "Fuse → " .. nextRarity.name else nil,
+			Color3.fromRGB(150, 80, 230),
+			function()
+				act("Fuse", { species = group.species, rarity = group.rarity })
+			end
+		)
+	end
+end
+
+local function oddsSection(title, odds)
+	header(title)
+	for _, entry in odds do
+		note(entry.name .. ":  " .. Util.percent(entry.chance) .. (if entry.mult then "   (x" .. entry.mult .. " Stardust)" else ""), entry.color)
+	end
+end
+
+local function renderOdds()
+	panelTitle.Text = "🎲 Odds"
+	local luck = player:GetAttribute("Luck") or 1
+	note("Your luck right now: x" .. string.format("%.2f", luck) .. "  (luck multiplies the chance of Rare and better)", ACCENT)
+	oddsSection("Every star you catch (with your current luck)", Util.rarityOdds(luck))
+	oddsSection("Meteor Shower stars (your luck x" .. Config.Shower.Luck .. ")", Util.rarityOdds(luck * Config.Shower.Luck))
+	oddsSection("Wishing Stars (guaranteed Rare or better)", Util.rarityOdds(luck, Config.WishingStar.MinRarity))
+	oddsSection("Mutation (every Starling)", Util.simpleOdds(Config.Mutations))
+	oddsSection("Size (every Starling)", Util.simpleOdds(Config.Sizes))
+	header("Species")
+	note("Each species of a rarity is equally likely.")
+	for _, rarity in Config.Rarities do
+		note(rarity.name .. ": " .. table.concat(Config.Species[rarity.name], ", "), rarity.color)
+	end
+	header("Starter Pack")
+	note("Always an Epic Starling. Species, mutation and size use the odds above.")
+	header("Fusing")
+	note(Config.FuseCount .. " of the same Starling = 1 of the next rarity (random species of that rarity).")
+	note("It keeps the best mutation of the three, and its size is Normal.")
+end
+
+renderPanel = function()
+	if not openPanel or not snapshot then
+		panel.Visible = false
+		return
+	end
+	local scroll = list.CanvasPosition
+	clearList()
+	if openPanel == "Shop" then
+		renderShop()
+	elseif openPanel == "Starlings" then
+		renderStarlings()
+	else
+		renderOdds()
+	end
+	panel.Visible = true
+	list.CanvasPosition = scroll
+end
+
+local function togglePanel(name)
+	if openPanel == name then
+		closePanel()
+	else
+		openPanel = name
+		list.CanvasPosition = Vector2.zero
+		renderPanel()
+	end
+end
+
+---------------------------------------------------------------------------
+-- Side buttons and actions
+---------------------------------------------------------------------------
+
+local side = make("Frame", {
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 10, 0.5, 0),
+	Size = UDim2.fromOffset(120, 280),
+	BackgroundTransparency = 1,
+	Parent = gui,
+}, { make("UIListLayout", { Padding = UDim.new(0, 8) }) })
+for _, entry in {
+	{ "🛒 Shop", "Shop", Color3.fromRGB(240, 160, 40) },
+	{ "⭐ Starlings", "Starlings", Color3.fromRGB(140, 90, 230) },
+	{ "🎲 Odds", "Odds", Color3.fromRGB(70, 140, 230) },
+} do
+	button({ Size = UDim2.fromOffset(120, 54), BackgroundColor3 = entry[3], Text = entry[1], Parent = side }, function()
+		togglePanel(entry[2])
+	end)
+end
+button({ Size = UDim2.fromOffset(120, 54), BackgroundColor3 = Color3.fromRGB(70, 170, 120), Text = "🏠 Home", Parent = side }, function()
+	act("Home")
+end)
+
+local actions = make("Frame", {
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -16, 1, -110),
+	Size = UDim2.fromOffset(150, 130),
+	BackgroundTransparency = 1,
+	Parent = gui,
+}, { make("UIListLayout", { Padding = UDim.new(0, 10) }) })
+local shieldButton = button({ Size = UDim2.fromOffset(150, 60), BackgroundColor3 = Color3.fromRGB(60, 150, 230), Text = "🛡️ Shield (Q)", Parent = actions }, function()
+	act("Shield")
+end)
+button({ Size = UDim2.fromOffset(150, 60), BackgroundColor3 = Color3.fromRGB(220, 80, 70), Text = "💥 Tackle (F)", Parent = actions }, function()
+	act("Tackle")
+end)
+
+local function bindKey(name, keys)
+	ContextActionService:BindAction(name, function(_, state)
+		if state == Enum.UserInputState.Begin then
+			act(name)
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, table.unpack(keys))
+end
+bindKey("Tackle", { Enum.KeyCode.F, Enum.KeyCode.ButtonX })
+bindKey("Shield", { Enum.KeyCode.Q, Enum.KeyCode.ButtonY })
+
+---------------------------------------------------------------------------
+-- Live updates
+---------------------------------------------------------------------------
+
+local function updateHud()
+	local t = now()
+	stardustLabel.Text = "✨ " .. Util.format(player:GetAttribute("Stardust") or 0)
+	incomeLabel.Text = "+" .. Util.format(player:GetAttribute("Income") or 0) .. " Stardust/s"
+
+	local status = {}
+	local luck = player:GetAttribute("Luck") or 1
+	if luck > 1.001 then
+		table.insert(status, "🍀 Luck x" .. string.format("%.1f", luck))
+	end
+	if snapshot and snapshot.stardustBoostUntil > t then
+		table.insert(status, "⚡ 2x " .. Util.formatTime(snapshot.stardustBoostUntil - t))
+	end
+	local carrying = player:GetAttribute("Carrying")
+	if carrying then
+		table.insert(status, if carrying == "stolen" then "😈 Run home!" else "⭐ Bring it home!")
+	end
+	if snapshot and not snapshot.saving then
+		table.insert(status, "⚠️ not saving")
+	end
+	statusLabel.Text = table.concat(status, "   ")
+
+	local showerUntil = Workspace:GetAttribute("ShowerUntil") or 0
+	if showerUntil > t then
+		showerTimer.Text = "☄️ SHOWER! " .. Util.formatTime(showerUntil - t)
+		showerTimer.TextColor3 = ACCENT
+	else
+		showerTimer.Text = "☄️ Shower in " .. Util.formatTime((Workspace:GetAttribute("NextShowerAt") or t) - t)
+		showerTimer.TextColor3 = Color3.new(1, 1, 1)
+	end
+	wishTimer.Text = "🌟 Wishing Star in " .. Util.formatTime((Workspace:GetAttribute("NextWishAt") or t) - t)
+
+	local serverLuck = Workspace:GetAttribute("ServerLuckUntil") or 0
+	serverLuckTimer.Text = if serverLuck > t then "🍀 Server Luck " .. Util.formatTime(serverLuck - t) else ""
+	local protectedUntil = player:GetAttribute("ProtectedUntil") or 0
+	protectionTimer.Text = if protectedUntil > t then "🔰 Protected " .. Util.formatTime(protectedUntil - t) else ""
+
+	local shieldUntil = player:GetAttribute("ShieldUntil") or 0
+	local readyAt = player:GetAttribute("ShieldReadyAt") or 0
+	if shieldUntil > t then
+		shieldButton.Text = "🛡️ " .. Util.formatTime(shieldUntil - t)
+	elseif readyAt > t then
+		shieldButton.Text = "🛡️ " .. Util.formatTime(readyAt - t)
+	else
+		shieldButton.Text = "🛡️ Shield (Q)"
+	end
+end
+
+task.spawn(function()
+	while true do
+		updateHud()
+		task.wait(0.25)
+	end
+end)
+
+-- Re-render the shop when Stardust changes so button colors stay correct (at most twice a second).
+local pendingShopRefresh = false
+player:GetAttributeChangedSignal("Stardust"):Connect(function()
+	if openPanel == "Shop" and not pendingShopRefresh then
+		pendingShopRefresh = true
+		task.delay(0.5, function()
+			pendingShopRefresh = false
+			if openPanel == "Shop" then
+				renderPanel()
+			end
+		end)
+	end
+end)
+
+Remotes.Snapshot.OnClientEvent:Connect(function(newSnapshot)
+	snapshot = newSnapshot
+	renderPanel()
+end)
+
+Remotes.Notify.OnClientEvent:Connect(function(message, color)
+	toast(message, color)
+end)
+
+Remotes.Effect.OnClientEvent:Connect(function(kind, payload)
+	payload = payload or {}
+	if kind == "Catch" and (payload.index or 0) >= 3 then
+		local rarity = Config.Rarities[payload.index]
+		showBanner(string.upper(payload.rarity) .. "!  " .. payload.title, rarity.color, 2.5)
+	elseif kind == "Shower" then
+		showBanner("☄️ METEOR SHOWER ☄️", Color3.fromRGB(130, 200, 255), 3)
+	elseif kind == "Constellation" then
+		showBanner("🌌 " .. tostring(payload) .. " COMPLETE! 🌌", ACCENT, 3.5)
+	elseif kind == "Fuse" then
+		showBanner("✨ FUSED: " .. payload.title .. " ✨", Color3.fromRGB(200, 140, 255), 2.5)
+	elseif kind == "Stolen" then
+		showBanner("⚠️ " .. payload.thief .. " IS STEALING FROM YOU! ⚠️", Color3.fromRGB(255, 90, 90), 3)
+	elseif kind == "Daily" then
+		showBanner("📅 Day " .. payload.day .. " reward!", ACCENT, 2.5)
+	end
+end)
+
+---------------------------------------------------------------------------
+-- World effects
+---------------------------------------------------------------------------
+
+-- Rainbow Starlings cycle through colors.
+RunService.RenderStepped:Connect(function()
+	local hue = (os.clock() * 0.25) % 1
+	for _, part in CollectionService:GetTagged("RainbowStarling") do
+		if part:IsA("BasePart") then
+			part.Color = Color3.fromHSV(hue, 0.7, 1)
+		end
+	end
+end)
+
+-- Hide the "Steal" prompts on your own base.
+local function watchPrompt(prompt)
+	if not prompt:IsA("ProximityPrompt") or not prompt:GetAttribute("StealPrompt") then
+		return
+	end
+	local function apply()
+		if prompt:GetAttribute("OwnerId") == player.UserId and prompt.Enabled then
+			prompt.Enabled = false
+		end
+	end
+	prompt:GetPropertyChangedSignal("Enabled"):Connect(apply)
+	prompt:GetAttributeChangedSignal("OwnerId"):Connect(apply)
+	apply()
+end
+
+task.spawn(function()
+	local map = Workspace:WaitForChild("Map")
+	for _, descendant in map:GetDescendants() do
+		watchPrompt(descendant)
+	end
+	map.DescendantAdded:Connect(watchPrompt)
+end)
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

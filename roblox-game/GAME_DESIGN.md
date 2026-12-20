@@ -93,7 +93,6 @@ Odds for **every** random outcome are shown in the game. Luck boosts count as pr
 | Personal Luck ×2, 15 min | 39 |
 | **Server Luck ×2, 10 min** (everyone on the server benefits, and the buyer is announced as the hero) | 199 |
 | Shield +5 min | 25 |
-| Instant Fuse (skip the fuse timer) | 29 |
 | Stardust packs (small / medium / big) | 49 / 199 / 799 |
 | Summon a Meteor Shower now (server-wide, announced) | 349 |
 
